@@ -919,13 +919,13 @@
 
     .card-utility-row {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 5px;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+      gap: 4px;
     }
 
     .card-icon-btn {
       min-height: 28px;
-      padding: 3px 6px;
+      padding: 3px 5px;
       border: 1px solid transparent;
       border-radius: 6px;
       background: transparent;
@@ -938,13 +938,25 @@
       align-items: center;
       justify-content: center;
       gap: 4px;
+      white-space: nowrap;
       transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .card-icon-btn.icon-only {
+      width: 28px;
+      padding: 3px;
     }
 
     .card-icon-btn:hover {
       background: var(--surface);
       border-color: var(--border);
       color: var(--ink);
+    }
+
+    .card-icon-btn.find:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
     }
 
     .card-icon-btn.delete:hover {
@@ -1374,10 +1386,381 @@
       color: var(--accent);
     }
 
+    .find-links-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
     .find-links-hint {
       font-size: 12px;
       color: var(--ink-muted);
-      margin-top: 8px;
+      margin: 0;
+    }
+
+    .inline-link-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-family: var(--font-body);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .inline-link-btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--ink-secondary);
+    }
+
+    .toolbar-find-btn {
+      border: 1px solid var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 5px 9px;
+      border-radius: 6px;
+      font-family: var(--font-body);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      max-width: 220px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .toolbar-find-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* TMDB Watch Providers */
+    .watch-providers {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .watch-providers-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .watch-providers-link {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .watch-providers-link:hover {
+      text-decoration: underline;
+    }
+
+    .watch-providers-status {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    .provider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .provider-group-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+    }
+
+    .provider-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .provider-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px 4px 5px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.2;
+    }
+
+    button.provider-chip {
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    button.provider-chip:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .provider-chip img {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    /* Quick Media Search Dialog */
+    .quick-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quick-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .quick-section-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+    }
+
+    .quick-match-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .quick-match-tab {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-family: var(--font-body);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .quick-match-tab.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .quick-match-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+    }
+
+    .quick-match-poster {
+      width: 44px;
+      height: 66px;
+      border-radius: 5px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      flex-shrink: 0;
+    }
+
+    .quick-match-meta {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .quick-match-name {
+      font-family: var(--font-display);
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .quick-match-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .quick-update-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .quick-update-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* Manage Search Sites Dialog */
+    .sites-feedback {
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 500;
+      border: 1px solid var(--ok-border);
+      background: var(--ok-bg);
+      color: var(--ok-ink);
+    }
+
+    .sites-feedback.error {
+      border-color: var(--danger-border);
+      background: var(--danger-bg);
+      color: var(--danger-ink);
+    }
+
+    .sites-editor {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sites-editor-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sites-manage-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .site-manage-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+    }
+
+    .site-manage-row.editing {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .site-manage-info {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .site-manage-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .site-manage-url {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .site-manage-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .site-action-btn {
+      min-height: 28px;
+      min-width: 28px;
+      padding: 3px 7px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--ink-secondary);
+      font-family: var(--font-body);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .site-action-btn:hover:not(:disabled) {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+
+    .site-action-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .site-action-btn.delete:hover {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger-ink);
+    }
+
+    .sites-list-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 4px;
+      font-size: 12px;
+      color: var(--ink-muted);
     }
 
     /* Toast Notification (Popover API with fallback) */
@@ -1546,9 +1929,10 @@
         padding: 4px 8px;
       }
 
-      .mobile-bar .primary-btn {
+      .mobile-bar .primary-btn,
+      .mobile-bar .mobile-find-btn {
         min-height: 34px;
-        padding: 6px 11px;
+        padding: 6px 10px;
         font-size: 12.5px;
       }
 
@@ -1663,6 +2047,19 @@
         color: var(--ink-secondary);
       }
 
+      .card-icon-btn.icon-only {
+        width: 34px;
+      }
+
+      .site-manage-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .site-manage-actions {
+        justify-content: flex-end;
+      }
+
       dialog.media-dialog {
         width: calc(100vw - 16px);
         max-height: 92dvh;
@@ -1753,6 +2150,7 @@
       </div>
       <div class="mobile-bar-actions">
         <span class="status-pill" id="status-mobile"><span class="status-dot" aria-hidden="true"></span><span class="status-label">Connecting</span></span>
+        <button type="button" class="undo-header-btn mobile-find-btn" onclick="openQuickSearch()">Find</button>
         <button type="button" class="primary-btn" onclick="openModal('watching')">+ Add</button>
       </div>
     </div>
@@ -1817,6 +2215,10 @@
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
             <span>Fetch Missing Posters</span>
           </button>
+          <button type="button" class="tool-btn" onclick="openManageSites()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span>Search Sites</span>
+          </button>
           <button type="button" class="tool-btn" onclick="exportBackupJson()">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             <span>Backup JSON</span>
@@ -1833,6 +2235,10 @@
           <button type="button" class="undo-header-btn" id="undo-header-btn" onclick="undoLastAction()" hidden>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
             <span>Undo</span>
+          </button>
+          <button type="button" class="undo-header-btn" onclick="openQuickSearch()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span>Find Media</span>
           </button>
           <button type="button" class="primary-btn" onclick="openModal('watching')">+ Add Media</button>
         </div>
@@ -1875,6 +2281,7 @@
 
         <div class="toolbar-meta" id="toolbar-meta" hidden>
           <span id="filter-summary" aria-live="polite"></span>
+          <button type="button" class="toolbar-find-btn" id="toolbar-find-btn" onclick="openQuickSearchFromToolbar()" hidden>Find online</button>
           <button type="button" class="clear-filters-btn" onclick="resetFilters()">Clear</button>
         </div>
       </div>
@@ -1944,6 +2351,7 @@
       <div class="mobile-utility-row">
         <button type="button" class="tool-btn" id="undo-mobile-btn" onclick="undoLastAction()" hidden>Undo last change</button>
         <button type="button" class="tool-btn" id="fetch-images-mobile-btn" onclick="fetchAllImages()" hidden>Fetch Missing Posters</button>
+        <button type="button" class="tool-btn" onclick="openManageSites()">Search Sites</button>
         <button type="button" class="tool-btn" onclick="exportBackupJson()">Backup JSON</button>
       </div>
     </main>
@@ -1986,6 +2394,7 @@
           </div>
           <div class="image-results" id="image-results"></div>
           <div class="selected-image" id="selected-image" hidden></div>
+          <div class="watch-providers" id="modal-watch-providers" hidden></div>
           <input type="url" id="manual-image-url" placeholder="Or paste poster image URL" oninput="previewManualImage()" aria-label="Manual poster image URL">
         </div>
 
@@ -2021,21 +2430,13 @@
           <input type="url" id="item-url" placeholder="https://...">
         </div>
 
-        <details class="find-links-details">
+        <details class="find-links-details" id="modal-find-links">
           <summary>Find Streaming Links</summary>
-          <div class="site-buttons">
-            <button type="button" class="site-btn" onclick="searchSite('flixmomo')">Flixmomo</button>
-            <button type="button" class="site-btn" onclick="searchSite('asiaflix')">Asiaflix</button>
-            <button type="button" class="site-btn" onclick="searchSite('dramacool')">Dramacool</button>
-            <button type="button" class="site-btn" onclick="searchSite('myasiantv')">MyAsianTV</button>
-            <button type="button" class="site-btn" onclick="searchSite('kisskh')">KissKH</button>
-            <button type="button" class="site-btn" onclick="searchSite('goplay')">GoPlay</button>
-            <button type="button" class="site-btn" onclick="searchSite('primeflix')">PrimeFlix</button>
-            <button type="button" class="site-btn" onclick="searchSite('cineby')">Cineby</button>
-            <button type="button" class="site-btn" onclick="searchSite('netflix')">Netflix</button>
-            <button type="button" class="site-btn" onclick="searchSite('amazon')">Amazon</button>
+          <div class="site-buttons" id="modal-site-buttons"></div>
+          <div class="find-links-footer">
+            <p class="find-links-hint">Enter a title above, click a site to search, then paste the URL into Streaming URL.</p>
+            <button type="button" class="inline-link-btn" onclick="openManageSites()">Manage sites</button>
           </div>
-          <p class="find-links-hint">Enter a title above, click a site to open a search tab, then paste the URL into Streaming URL.</p>
         </details>
 
         <div class="form-group">
@@ -2049,6 +2450,110 @@
         <button type="submit" class="primary-btn" id="save-btn">Save</button>
       </div>
     </form>
+  </dialog>
+
+  <!-- Quick Media Search Dialog -->
+  <dialog class="media-dialog" id="quick-search-dialog" closedby="any" aria-labelledby="quick-search-title">
+    <div class="dialog-form">
+      <div class="dialog-header">
+        <h3 id="quick-search-title">Find Media</h3>
+        <button type="button" class="dialog-close-btn" onclick="closeQuickSearch()" aria-label="Close dialog">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="dialog-body">
+        <form class="form-group" id="quick-search-form" novalidate>
+          <label for="quick-search-query">Title</label>
+          <div class="search-row">
+            <input type="search" id="quick-search-query" placeholder="Show or movie title" autocomplete="off" autofocus>
+            <button type="submit" class="primary-btn" id="quick-lookup-btn">Lookup</button>
+          </div>
+        </form>
+
+        <div class="form-error" id="quick-search-error" role="alert" hidden></div>
+
+        <div class="quick-section" id="quick-tmdb-section" hidden>
+          <div class="quick-match-tabs" id="quick-match-tabs" hidden></div>
+          <div class="quick-match-card" id="quick-match-card" hidden></div>
+          <div class="watch-providers" id="quick-watch-providers" hidden></div>
+        </div>
+
+        <div class="quick-section">
+          <div class="quick-section-header">
+            <span class="quick-section-title">Search on your sites</span>
+            <button type="button" class="inline-link-btn" onclick="openManageSites()">Manage sites</button>
+          </div>
+          <div class="site-buttons" id="quick-site-buttons"></div>
+        </div>
+
+        <form class="quick-update-box" id="quick-update-form" hidden novalidate>
+          <div class="quick-section-header">
+            <span class="quick-section-title" id="quick-update-heading">Update saved link</span>
+          </div>
+          <div class="form-group">
+            <label for="quick-update-url">Streaming URL</label>
+            <input type="url" id="quick-update-url" placeholder="https://...">
+          </div>
+          <div class="form-group">
+            <label for="quick-update-source">Source</label>
+            <input type="text" id="quick-update-source" list="source-suggestions" placeholder="Netflix, Amazon, etc.">
+          </div>
+          <div class="quick-update-actions">
+            <button type="submit" class="primary-btn">Save Link</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="dialog-footer">
+        <button type="button" class="secondary-btn" id="quick-add-btn" onclick="addFromQuickSearch()" hidden>+ Add to Dashboard</button>
+        <button type="button" class="secondary-btn" onclick="closeQuickSearch()">Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Manage Search Sites Dialog -->
+  <dialog class="media-dialog" id="manage-sites-dialog" closedby="any" aria-labelledby="manage-sites-title">
+    <div class="dialog-form">
+      <div class="dialog-header">
+        <h3 id="manage-sites-title">Manage Search Sites</h3>
+        <button type="button" class="dialog-close-btn" onclick="closeManageSites()" aria-label="Close dialog">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="dialog-body">
+        <div class="sites-feedback" id="sites-feedback" role="status" hidden></div>
+
+        <form class="sites-editor" id="site-editor-form" novalidate>
+          <div class="form-group">
+            <label for="site-edit-name">Site name</label>
+            <input type="text" id="site-edit-name" placeholder="e.g. JustWatch, Viki, Netflix" autocomplete="off" autofocus>
+          </div>
+          <div class="form-group">
+            <label for="site-edit-url">Search URL template</label>
+            <input type="url" id="site-edit-url" placeholder="https://example.com/search?q={query}" autocomplete="off">
+            <p class="find-links-hint">Put <code>{query}</code> where the title goes, or paste a search prefix ending in <code>=</code> or <code>/</code>.</p>
+          </div>
+          <div class="sites-editor-actions">
+            <button type="submit" class="primary-btn" id="site-save-btn">Add Site</button>
+            <button type="button" class="secondary-btn" onclick="testSiteForm()">Test</button>
+            <button type="button" class="secondary-btn" id="site-cancel-edit-btn" onclick="cancelEditSite()" hidden>Cancel Edit</button>
+          </div>
+        </form>
+
+        <div class="sites-manage-list" id="sites-manage-list"></div>
+
+        <div class="sites-list-footer">
+          <span id="sites-count-label"></span>
+          <button type="button" class="inline-link-btn" id="reset-sites-btn" onclick="resetDefaultSites()">Reset defaults</button>
+        </div>
+      </div>
+
+      <div class="dialog-footer">
+        <button type="button" class="primary-btn" onclick="closeManageSites()">Done</button>
+      </div>
+    </div>
   </dialog>
 
   <!-- Accessible Toast Notification Region -->
@@ -2091,6 +2596,7 @@
 
     const TMDB_API_KEY = '2dca580c2a14b55200e784d157207b4d';
     const TMDB_IMAGE_BASE = 'https://image.tmdb.org/t/p/w342';
+    const TMDB_LOGO_BASE = 'https://image.tmdb.org/t/p/w45';
 
     const SECTION_KEYS = ['watching', 'hopper', 'watched'];
     const SECTION_LABELS = {
@@ -2099,21 +2605,23 @@
       watched: 'Watched'
     };
 
-    const SITE_SEARCH_URLS = {
-      flixmomo: 'https://flixmomo.org/search?keyword=',
-      asiaflix: 'https://asiaflix.net/search?q=',
-      dramacool: 'https://dramacool9.com.ro/search?keyword=',
-      myasiantv: 'https://ww5.myasiantv.rest/search?s=',
-      kisskh: 'https://kisskh.co/Search?q=',
-      goplay: 'https://goplay.su/search/',
-      primeflix: 'https://primeflix-vercel.com/search?q=',
-      cineby: 'https://www.cineby.app/search?q=',
-      netflix: 'https://www.netflix.com/search?q=',
-      amazon: 'https://www.amazon.com/s?k='
-    };
+    const DEFAULT_SEARCH_SITES = [
+      { id: 'flixmomo', name: 'Flixmomo', url: 'https://flixmomo.org/search?keyword={query}' },
+      { id: 'asiaflix', name: 'Asiaflix', url: 'https://asiaflix.net/search?q={query}' },
+      { id: 'dramacool', name: 'Dramacool', url: 'https://dramacool9.com.ro/search?keyword={query}' },
+      { id: 'myasiantv', name: 'MyAsianTV', url: 'https://ww5.myasiantv.rest/search?s={query}' },
+      { id: 'kisskh', name: 'KissKH', url: 'https://kisskh.co/Search?q={query}' },
+      { id: 'goplay', name: 'GoPlay', url: 'https://goplay.su/search/{query}' },
+      { id: 'primeflix', name: 'PrimeFlix', url: 'https://primeflix-vercel.com/search?q={query}' },
+      { id: 'cineby', name: 'Cineby', url: 'https://www.cineby.app/search?q={query}' },
+      { id: 'netflix', name: 'Netflix', url: 'https://www.netflix.com/search?q={query}' },
+      { id: 'amazon', name: 'Amazon', url: 'https://www.amazon.com/s?k={query}' }
+    ];
 
     let db = null;
     let data = { watching: [], hopper: [], watched: [] };
+    let searchSites = DEFAULT_SEARCH_SITES.map((s) => ({ ...s }));
+    let searchSitesConfigured = false;
     let isConfigured = false;
 
     // Modal state
@@ -2121,7 +2629,20 @@
     let editingSection = null;
     let editingIndex = null;
     let selectedImageUrl = null; // null = unchanged, '' = explicitly removed, string = chosen URL
-    let lastFocusedBeforeModal = null;
+    let selectedTmdbId = null;
+    let selectedTmdbMediaType = null;
+    let modalProvidersReqId = 0;
+
+    // Quick search & manage sites state
+    let quickSearchContext = null; // null or { section, index }
+    let quickTmdbResults = [];
+    let quickActiveMatchIndex = 0;
+    let quickLookupReqId = 0;
+    let quickProvidersReqId = 0;
+    let editingSiteIndex = null;
+    let resetSitesArmed = false;
+    let resetSitesTimer = null;
+    const watchProvidersCache = new Map();
 
     // Filter state
     const filterState = {
@@ -2173,6 +2694,42 @@
         hopper: Array.isArray(safe.hopper) ? safe.hopper.filter(Boolean) : [],
         watched: Array.isArray(safe.watched) ? safe.watched.filter(Boolean) : []
       };
+    }
+
+    function buildSearchUrl(template, query) {
+      const raw = String(template || '').trim();
+      if (!raw) return '';
+      const encoded = encodeURIComponent(String(query || '').trim());
+      const built = (raw.includes('{query}') || raw.includes('%s'))
+        ? raw.replace(/\{query\}|%s/g, encoded)
+        : raw + encoded;
+      return safeUrl(built);
+    }
+
+    function makeSiteId(name) {
+      const base = String(name || 'site')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'site';
+      return `${base}-${Date.now().toString(36).slice(-4)}`;
+    }
+
+    function normalizeSearchSites(raw) {
+      if (!Array.isArray(raw)) return DEFAULT_SEARCH_SITES.map((s) => ({ ...s }));
+      const cleaned = [];
+      for (const entry of raw) {
+        if (!entry || typeof entry !== 'object') continue;
+        const name = String(entry.name || '').trim();
+        const url = String(entry.url || '').trim();
+        if (!name || !url) continue;
+        if (!buildSearchUrl(url, 'test')) continue;
+        cleaned.push({
+          id: String(entry.id || makeSiteId(name)),
+          name,
+          url
+        });
+      }
+      return cleaned;
     }
 
     function inferMediaType(item) {
@@ -2266,8 +2823,25 @@
           const val = snapshot.val();
           if (val) {
             data = normalizeData(val);
+            if (Array.isArray(val.searchSites)) {
+              searchSites = normalizeSearchSites(val.searchSites);
+              searchSitesConfigured = true;
+              try {
+                localStorage.setItem('mediaSearchSites', JSON.stringify(searchSites));
+              } catch (_) {}
+            } else if (val.searchSitesConfigured) {
+              searchSites = [];
+              searchSitesConfigured = true;
+              try {
+                localStorage.setItem('mediaSearchSites', JSON.stringify(searchSites));
+              } catch (_) {}
+            }
           }
           render();
+          renderSearchSiteButtons();
+          if (document.getElementById('manage-sites-dialog')?.open) {
+            renderManageSitesList();
+          }
           setStatus('Connected', 'online');
         }, (error) => {
           console.warn('Firebase unavailable; using local/static data:', error);
@@ -2288,7 +2862,11 @@
     function saveToFirebase() {
       if (isConfigured && db) {
         setStatus('Saving...', 'saving');
-        db.ref('media').set(data)
+        db.ref('media').update({
+          watching: data.watching,
+          hopper: data.hopper,
+          watched: data.watched
+        })
           .then(() => setStatus('Saved', 'online'))
           .catch((err) => {
             console.warn('Firebase save unavailable; saved locally:', err);
@@ -2302,6 +2880,51 @@
       try {
         localStorage.setItem('mediaData', JSON.stringify(data));
       } catch (_) {}
+    }
+
+    function loadSearchSitesFromLocalStorage() {
+      try {
+        const stored = localStorage.getItem('mediaSearchSites');
+        if (stored !== null) {
+          const parsed = JSON.parse(stored);
+          if (Array.isArray(parsed)) {
+            searchSites = normalizeSearchSites(parsed);
+            searchSitesConfigured = true;
+          }
+        }
+      } catch (_) {}
+      renderSearchSiteButtons();
+    }
+
+    function saveSearchSites(feedbackMsg) {
+      searchSitesConfigured = true;
+      try {
+        localStorage.setItem('mediaSearchSites', JSON.stringify(searchSites));
+      } catch (_) {}
+      renderSearchSiteButtons();
+      populateSourceOptions();
+      if (document.getElementById('manage-sites-dialog')?.open) {
+        renderManageSitesList();
+      }
+
+      if (isConfigured && db) {
+        setStatus('Saving...', 'saving');
+        db.ref('media').update({
+          searchSites,
+          searchSitesConfigured: true
+        })
+          .then(() => {
+            setStatus('Saved', 'online');
+            if (feedbackMsg) showSitesFeedback(feedbackMsg, false);
+          })
+          .catch((err) => {
+            console.warn('Firebase searchSites save failed; kept locally:', err);
+            setStatus('Local only', 'local');
+            if (feedbackMsg) showSitesFeedback(`${feedbackMsg} (saved locally)`, false);
+          });
+      } else if (feedbackMsg) {
+        showSitesFeedback(`${feedbackMsg} (local only)`, false);
+      }
     }
 
     function loadFromLocalStorage() {
@@ -2376,8 +2999,7 @@
     }
 
     function showToast(message, canUndo) {
-      const dialog = document.getElementById('media-dialog');
-      if (dialog && dialog.open) return;
+      if (document.querySelector('dialog[open]')) return;
 
       const toast = document.getElementById('toast');
       const textEl = document.getElementById('toast-text');
@@ -2460,8 +3082,8 @@
         select.value = 'all';
       }
 
-      const defaultSources = ['Netflix', 'Amazon', 'Asiaflix', 'Flixmomo', 'Dramacool', 'KissKH', 'PrimeFlix', 'GoPlay', 'MyAsianTV', 'Cineby'];
-      const suggestions = Array.from(new Set([...sortedSources, ...defaultSources])).sort((a, b) => a.localeCompare(b));
+      const configuredSiteNames = searchSites.map((s) => s.name).filter(Boolean);
+      const suggestions = Array.from(new Set([...sortedSources, ...configuredSiteNames])).sort((a, b) => a.localeCompare(b));
       if (datalist) {
         datalist.innerHTML = suggestions.map((s) => `<option value="${escapeHtml(s)}"></option>`).join('');
       }
@@ -2543,10 +3165,19 @@
 
       const metaEl = document.getElementById('toolbar-meta');
       const summaryEl = document.getElementById('filter-summary');
+      const toolbarFindBtn = document.getElementById('toolbar-find-btn');
       if (metaEl && summaryEl) {
         metaEl.hidden = !filtering;
         if (filtering) {
           summaryEl.textContent = `Showing ${totalVisible} of ${totalAll}`;
+        }
+      }
+      if (toolbarFindBtn) {
+        const q = filterState.query.trim();
+        toolbarFindBtn.hidden = !q;
+        if (q) {
+          toolbarFindBtn.textContent = `Find "${q}"`;
+          toolbarFindBtn.title = `Search external sites and TMDB for ${q}`;
         }
       }
 
@@ -2646,13 +3277,16 @@
               ${moveButtons}
             </div>
             <div class="card-utility-row">
+              <button type="button" class="card-icon-btn find" onclick="openQuickSearchForCard(event, '${section}', ${index})" aria-label="Find links for ${title}" title="Find streaming links">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <span>Find</span>
+              </button>
               <button type="button" class="card-icon-btn" onclick="editItem(event, '${section}', ${index})" aria-label="Edit ${title}" title="Edit">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
                 <span>Edit</span>
               </button>
-              <button type="button" class="card-icon-btn delete" onclick="deleteItem(event, '${section}', ${index})" aria-label="Remove ${title}" title="Remove">
+              <button type="button" class="card-icon-btn icon-only delete" onclick="deleteItem(event, '${section}', ${index})" aria-label="Remove ${title}" title="Remove">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
-                <span>Remove</span>
               </button>
             </div>
           </div>
@@ -2728,7 +3362,7 @@
     }
 
     function exportBackupJson() {
-      const payload = JSON.stringify(data, null, 2);
+      const payload = JSON.stringify({ ...data, searchSites }, null, 2);
       const blob = new Blob([payload], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -2828,6 +3462,7 @@
 
         const results = [
           ...(tvData.results || []).map((r) => ({
+            id: r.id,
             title: r.name || '',
             year: (r.first_air_date || '').slice(0, 4),
             country: (r.origin_country && r.origin_country[0]) || '',
@@ -2836,6 +3471,7 @@
             popularity: r.popularity || 0
           })),
           ...(movieData.results || []).map((r) => ({
+            id: r.id,
             title: r.title || '',
             year: (r.release_date || '').slice(0, 4),
             country: '',
@@ -2880,6 +3516,8 @@
       if (!r) return;
 
       selectedImageUrl = r.poster;
+      selectedTmdbId = r.id || null;
+      selectedTmdbMediaType = r.mediaType || null;
       document.querySelectorAll('.image-option').forEach((el) => el.classList.remove('selected'));
       if (buttonEl) buttonEl.classList.add('selected');
       document.getElementById('manual-image-url').value = '';
@@ -2906,15 +3544,26 @@
         <button type="button" class="remove-image-btn" onclick="removeImage()">Remove</button>
       `;
       preview.hidden = false;
+
+      if (r.id && r.mediaType) {
+        loadModalWatchProviders(r.id, r.mediaType);
+      }
     }
 
     function clearImageSelection() {
       selectedImageUrl = null;
+      selectedTmdbId = null;
+      selectedTmdbMediaType = null;
       lastTmdbResults = [];
       document.getElementById('image-results').innerHTML = '';
       const preview = document.getElementById('selected-image');
       preview.innerHTML = '';
       preview.hidden = true;
+      const providersEl = document.getElementById('modal-watch-providers');
+      if (providersEl) {
+        providersEl.innerHTML = '';
+        providersEl.hidden = true;
+      }
       document.getElementById('manual-image-url').value = '';
     }
 
@@ -2944,18 +3593,649 @@
       }
     }
 
-    function searchSite(site) {
-      const query = document.getElementById('item-name').value.trim();
-      if (!query) {
-        showFormError('Enter a title above before searching streaming sites.');
-        document.getElementById('item-name').focus();
+    // =====================================================
+    // TMDB WATCH PROVIDERS (WHERE TO WATCH)
+    // =====================================================
+    function dedupeProviders(list) {
+      const seen = new Set();
+      const out = [];
+      for (const p of (list || [])) {
+        if (!p || !p.provider_name || seen.has(p.provider_id)) continue;
+        seen.add(p.provider_id);
+        out.push({
+          id: p.provider_id,
+          name: p.provider_name,
+          logo: p.logo_path ? TMDB_LOGO_BASE + p.logo_path : ''
+        });
+      }
+      return out;
+    }
+
+    async function fetchTmdbWatchProviders(tmdbId, mediaType) {
+      const endpoint = mediaType === 'movie' ? 'movie' : 'tv';
+      const cacheKey = `${endpoint}:${tmdbId}`;
+      if (watchProvidersCache.has(cacheKey)) {
+        return watchProvidersCache.get(cacheKey);
+      }
+
+      const res = await fetch(`https://api.themoviedb.org/3/${endpoint}/${tmdbId}/watch/providers?api_key=${TMDB_API_KEY}`);
+      if (!res.ok) throw new Error(`TMDB providers HTTP ${res.status}`);
+      const json = await res.json();
+      const us = json && json.results ? json.results.US : null;
+
+      const parsed = us ? {
+        link: safeUrl(us.link),
+        stream: dedupeProviders(us.flatrate),
+        free: dedupeProviders([...(us.free || []), ...(us.ads || [])]),
+        rentBuy: dedupeProviders([...(us.rent || []), ...(us.buy || [])])
+      } : null;
+
+      watchProvidersCache.set(cacheKey, parsed);
+      return parsed;
+    }
+
+    function renderWatchProvidersInto(containerEl, providers, targetSourceInputId) {
+      if (!containerEl) return;
+      const linkHtml = providers && providers.link
+        ? `<a class="watch-providers-link" href="${escapeHtml(providers.link)}" target="_blank" rel="noopener noreferrer">TMDB / JustWatch &#8599;</a>`
+        : '';
+
+      if (!providers || (providers.stream.length === 0 && providers.free.length === 0 && providers.rentBuy.length === 0)) {
+        containerEl.innerHTML = `
+          <div class="watch-providers-header">
+            <span>Where to Watch (US)</span>
+            ${linkHtml}
+          </div>
+          <p class="watch-providers-status">No US streaming providers listed on TMDB.</p>
+        `;
+        containerEl.hidden = false;
         return;
       }
-      document.getElementById('form-error').hidden = true;
-      const baseUrl = SITE_SEARCH_URLS[site];
-      if (baseUrl) {
-        window.open(baseUrl + encodeURIComponent(query), '_blank', 'noopener,noreferrer');
+
+      const groups = [
+        { label: 'Stream', items: providers.stream },
+        { label: 'Free', items: providers.free },
+        { label: 'Rent / Buy', items: providers.rentBuy }
+      ].filter((g) => g.items.length > 0);
+
+      const groupsHtml = groups.map((group) => {
+        const chips = group.items.map((p) => {
+          const img = p.logo ? `<img src="${escapeHtml(p.logo)}" alt="" loading="lazy">` : '';
+          if (targetSourceInputId) {
+            return `<button type="button" class="provider-chip" data-provider-name="${escapeHtml(p.name)}" data-source-target="${escapeHtml(targetSourceInputId)}" title="Set source to ${escapeHtml(p.name)}">${img}<span>${escapeHtml(p.name)}</span></button>`;
+          }
+          return `<span class="provider-chip">${img}<span>${escapeHtml(p.name)}</span></span>`;
+        }).join('');
+        return `
+          <div class="provider-group">
+            <span class="provider-group-label">${escapeHtml(group.label)}</span>
+            <div class="provider-list">${chips}</div>
+          </div>
+        `;
+      }).join('');
+
+      containerEl.innerHTML = `
+        <div class="watch-providers-header">
+          <span>Where to Watch (US)</span>
+          ${linkHtml}
+        </div>
+        ${groupsHtml}
+      `;
+      containerEl.hidden = false;
+    }
+
+    async function loadModalWatchProviders(tmdbId, mediaType) {
+      const el = document.getElementById('modal-watch-providers');
+      if (!el || !tmdbId) return;
+      const reqId = ++modalProvidersReqId;
+      el.innerHTML = `
+        <div class="watch-providers-header"><span>Where to Watch (US)</span></div>
+        <p class="watch-providers-status">Checking TMDB availability...</p>
+      `;
+      el.hidden = false;
+
+      try {
+        const providers = await fetchTmdbWatchProviders(tmdbId, mediaType);
+        if (reqId !== modalProvidersReqId) return;
+        renderWatchProvidersInto(el, providers, 'item-source');
+      } catch (err) {
+        console.error('TMDB watch providers error:', err);
+        if (reqId !== modalProvidersReqId) return;
+        el.innerHTML = `
+          <div class="watch-providers-header"><span>Where to Watch (US)</span></div>
+          <p class="watch-providers-status">Could not load TMDB watch providers.</p>
+        `;
       }
+    }
+
+    // =====================================================
+    // CUSTOM SEARCH SITES LAUNCHER & MANAGER
+    // =====================================================
+    function renderSearchSiteButtons() {
+      const targets = [
+        { id: 'modal-site-buttons', mode: 'modal' },
+        { id: 'quick-site-buttons', mode: 'quick' }
+      ];
+
+      targets.forEach(({ id, mode }) => {
+        const container = document.getElementById(id);
+        if (!container) return;
+        if (searchSites.length === 0) {
+          container.innerHTML = '<span class="find-links-hint">No search sites configured yet. Click Manage sites to add one.</span>';
+          return;
+        }
+        container.innerHTML = searchSites.map((site, idx) => `
+          <button type="button" class="site-btn" onclick="openSiteSearch('${mode}', ${idx})" title="${escapeHtml(site.url)}">${escapeHtml(site.name)}</button>
+        `).join('');
+      });
+    }
+
+    function openSiteSearch(mode, siteIndex) {
+      const site = searchSites[siteIndex];
+      if (!site) return;
+
+      const inputId = mode === 'quick' ? 'quick-search-query' : 'item-name';
+      const errorId = mode === 'quick' ? 'quick-search-error' : 'form-error';
+      const inputEl = document.getElementById(inputId);
+      const errorEl = document.getElementById(errorId);
+      const query = inputEl ? inputEl.value.trim() : '';
+
+      if (!query) {
+        if (errorEl) {
+          errorEl.textContent = 'Enter a title before searching sites.';
+          errorEl.hidden = false;
+        }
+        if (inputEl) inputEl.focus();
+        return;
+      }
+
+      if (errorEl) errorEl.hidden = true;
+      const targetUrl = buildSearchUrl(site.url, query);
+      if (targetUrl) {
+        window.open(targetUrl, '_blank', 'noopener,noreferrer');
+      }
+    }
+
+    // =====================================================
+    // QUICK MEDIA SEARCH DIALOG
+    // =====================================================
+    function openQuickSearch(prefillTitle, context) {
+      quickSearchContext = context || null;
+      quickTmdbResults = [];
+      quickActiveMatchIndex = 0;
+
+      const dialog = document.getElementById('quick-search-dialog');
+      const titleEl = document.getElementById('quick-search-title');
+      const queryInput = document.getElementById('quick-search-query');
+      const errorEl = document.getElementById('quick-search-error');
+      const tmdbSection = document.getElementById('quick-tmdb-section');
+      const updateForm = document.getElementById('quick-update-form');
+      const addBtn = document.getElementById('quick-add-btn');
+
+      errorEl.hidden = true;
+      tmdbSection.hidden = true;
+      document.getElementById('quick-match-tabs').hidden = true;
+      document.getElementById('quick-match-card').hidden = true;
+      document.getElementById('quick-watch-providers').hidden = true;
+
+      renderSearchSiteButtons();
+
+      const query = (prefillTitle || '').trim();
+      queryInput.value = query;
+
+      if (quickSearchContext && data[quickSearchContext.section] && data[quickSearchContext.section][quickSearchContext.index]) {
+        const item = data[quickSearchContext.section][quickSearchContext.index];
+        titleEl.textContent = `Find: ${item.name}`;
+        document.getElementById('quick-update-heading').textContent = `Update saved link for "${item.name}"`;
+        document.getElementById('quick-update-url').value = item.url || '';
+        document.getElementById('quick-update-source').value = cleanDisplaySource(item.source);
+        updateForm.hidden = false;
+        addBtn.hidden = true;
+      } else {
+        titleEl.textContent = 'Find Media';
+        updateForm.hidden = true;
+        addBtn.hidden = false;
+      }
+
+      if (!dialog.open) dialog.showModal();
+      queryInput.focus();
+      if (query) {
+        queryInput.select();
+        runQuickTmdbLookup();
+      }
+    }
+
+    function openQuickSearchFromToolbar() {
+      openQuickSearch(filterState.query.trim(), null);
+    }
+
+    function openQuickSearchForCard(event, section, index) {
+      event.preventDefault();
+      event.stopPropagation();
+      const item = data[section] && data[section][index];
+      if (!item) return;
+      openQuickSearch(item.name || '', { section, index });
+    }
+
+    function closeQuickSearch() {
+      const dialog = document.getElementById('quick-search-dialog');
+      if (dialog && dialog.open) dialog.close();
+    }
+
+    async function runQuickTmdbLookup(event) {
+      if (event) event.preventDefault();
+      const queryInput = document.getElementById('quick-search-query');
+      const errorEl = document.getElementById('quick-search-error');
+      const tmdbSection = document.getElementById('quick-tmdb-section');
+      const matchTabsEl = document.getElementById('quick-match-tabs');
+      const matchCardEl = document.getElementById('quick-match-card');
+      const providersEl = document.getElementById('quick-watch-providers');
+      const btn = document.getElementById('quick-lookup-btn');
+
+      const query = queryInput.value.trim();
+      if (!query) {
+        errorEl.textContent = 'Enter a title to search TMDB and your sites.';
+        errorEl.hidden = false;
+        queryInput.focus();
+        return;
+      }
+      errorEl.hidden = true;
+
+      const reqId = ++quickLookupReqId;
+      btn.disabled = true;
+      btn.textContent = 'Looking up...';
+      tmdbSection.hidden = false;
+      matchTabsEl.hidden = true;
+      matchCardEl.hidden = true;
+      providersEl.innerHTML = `
+        <div class="watch-providers-header"><span>Where to Watch (US)</span></div>
+        <p class="watch-providers-status">Searching TMDB...</p>
+      `;
+      providersEl.hidden = false;
+
+      try {
+        const [tvRes, movieRes] = await Promise.all([
+          fetch(`https://api.themoviedb.org/3/search/tv?api_key=${TMDB_API_KEY}&query=${encodeURIComponent(query)}`),
+          fetch(`https://api.themoviedb.org/3/search/movie?api_key=${TMDB_API_KEY}&query=${encodeURIComponent(query)}`)
+        ]);
+        if (reqId !== quickLookupReqId) return;
+
+        const tvData = await tvRes.json();
+        const movieData = await movieRes.json();
+        if (reqId !== quickLookupReqId) return;
+
+        const results = [
+          ...(tvData.results || []).map((r) => ({
+            id: r.id,
+            title: r.name || '',
+            year: (r.first_air_date || '').slice(0, 4),
+            country: (r.origin_country && r.origin_country[0]) || '',
+            mediaType: 'series',
+            poster: r.poster_path ? TMDB_IMAGE_BASE + r.poster_path : '',
+            popularity: r.popularity || 0
+          })),
+          ...(movieData.results || []).map((r) => ({
+            id: r.id,
+            title: r.title || '',
+            year: (r.release_date || '').slice(0, 4),
+            country: '',
+            mediaType: 'movie',
+            poster: r.poster_path ? TMDB_IMAGE_BASE + r.poster_path : '',
+            popularity: r.popularity || 0
+          }))
+        ]
+          .sort((a, b) => b.popularity - a.popularity)
+          .slice(0, 4);
+
+        quickTmdbResults = results;
+        quickActiveMatchIndex = 0;
+
+        // If opened from an existing card with a saved tmdbId or type/year, prefer that match
+        if (quickSearchContext && data[quickSearchContext.section]?.[quickSearchContext.index]) {
+          const item = data[quickSearchContext.section][quickSearchContext.index];
+          const byId = item.tmdbId ? results.findIndex((r) => String(r.id) === String(item.tmdbId)) : -1;
+          if (byId >= 0) {
+            quickActiveMatchIndex = byId;
+          } else if (item.year) {
+            const byYear = results.findIndex((r) => r.year === String(item.year).slice(0, 4));
+            if (byYear >= 0) quickActiveMatchIndex = byYear;
+          }
+        }
+
+        if (results.length === 0) {
+          matchTabsEl.hidden = true;
+          matchCardEl.hidden = true;
+          providersEl.innerHTML = `
+            <div class="watch-providers-header"><span>Where to Watch (US)</span></div>
+            <p class="watch-providers-status">No TMDB match found. Use your search sites below.</p>
+          `;
+          providersEl.hidden = false;
+        } else {
+          selectQuickMatch(quickActiveMatchIndex);
+        }
+      } catch (err) {
+        console.error('Quick TMDB lookup error:', err);
+        if (reqId !== quickLookupReqId) return;
+        providersEl.innerHTML = `
+          <div class="watch-providers-header"><span>Where to Watch (US)</span></div>
+          <p class="watch-providers-status">TMDB lookup failed. Use your search sites below.</p>
+        `;
+      } finally {
+        if (reqId === quickLookupReqId) {
+          btn.disabled = false;
+          btn.textContent = 'Lookup';
+        }
+      }
+    }
+
+    async function selectQuickMatch(matchIndex) {
+      const r = quickTmdbResults[matchIndex];
+      if (!r) return;
+      quickActiveMatchIndex = matchIndex;
+
+      const matchTabsEl = document.getElementById('quick-match-tabs');
+      const matchCardEl = document.getElementById('quick-match-card');
+      const providersEl = document.getElementById('quick-watch-providers');
+
+      if (quickTmdbResults.length > 1) {
+        matchTabsEl.innerHTML = quickTmdbResults.map((m, idx) => {
+          const label = [m.title, m.year].filter(Boolean).join(' · ');
+          return `<button type="button" class="quick-match-tab ${idx === matchIndex ? 'active' : ''}" onclick="selectQuickMatch(${idx})">${escapeHtml(label)}</button>`;
+        }).join('');
+        matchTabsEl.hidden = false;
+      } else {
+        matchTabsEl.hidden = true;
+      }
+
+      const meta = [r.year, r.mediaType === 'movie' ? 'Movie' : 'Series', r.country].filter(Boolean).join(' · ');
+      const posterHtml = r.poster
+        ? `<img class="quick-match-poster" src="${escapeHtml(r.poster)}" alt="">`
+        : '';
+      matchCardEl.innerHTML = `
+        ${posterHtml}
+        <div class="quick-match-meta">
+          <span class="quick-match-name">${escapeHtml(r.title)}</span>
+          ${meta ? `<span class="quick-match-sub">${escapeHtml(meta)}</span>` : ''}
+        </div>
+      `;
+      matchCardEl.hidden = false;
+
+      const reqId = ++quickProvidersReqId;
+      providersEl.innerHTML = `
+        <div class="watch-providers-header"><span>Where to Watch (US)</span></div>
+        <p class="watch-providers-status">Checking TMDB availability...</p>
+      `;
+      providersEl.hidden = false;
+
+      try {
+        const providers = await fetchTmdbWatchProviders(r.id, r.mediaType);
+        if (reqId !== quickProvidersReqId) return;
+        const targetSource = quickSearchContext ? 'quick-update-source' : null;
+        renderWatchProvidersInto(providersEl, providers, targetSource);
+      } catch (err) {
+        console.error('Quick watch providers error:', err);
+        if (reqId !== quickProvidersReqId) return;
+        providersEl.innerHTML = `
+          <div class="watch-providers-header"><span>Where to Watch (US)</span></div>
+          <p class="watch-providers-status">Could not load TMDB watch providers.</p>
+        `;
+      }
+    }
+
+    function saveQuickCardLink(event) {
+      if (event) event.preventDefault();
+      if (!quickSearchContext) return;
+      const { section, index } = quickSearchContext;
+      const item = data[section] && data[section][index];
+      if (!item) return;
+
+      const rawUrl = document.getElementById('quick-update-url').value.trim();
+      const source = document.getElementById('quick-update-source').value.trim();
+      const errorEl = document.getElementById('quick-search-error');
+
+      let url = '';
+      if (rawUrl) {
+        url = safeUrl(rawUrl);
+        if (!url) {
+          errorEl.textContent = 'Streaming URL must start with http:// or https://.';
+          errorEl.hidden = false;
+          document.getElementById('quick-update-url').focus();
+          return;
+        }
+      }
+      errorEl.hidden = true;
+
+      pushUndo(`Updated link for ${item.name}`);
+      item.url = url;
+      item.source = source;
+      const activeMatch = quickTmdbResults[quickActiveMatchIndex];
+      if (activeMatch && activeMatch.id && !item.tmdbId) {
+        item.tmdbId = activeMatch.id;
+      }
+
+      saveToFirebase();
+      render();
+      closeQuickSearch();
+      showToast(`Updated link for "${item.name}"`, true);
+    }
+
+    function addFromQuickSearch() {
+      const query = document.getElementById('quick-search-query').value.trim();
+      const activeMatch = quickTmdbResults[quickActiveMatchIndex] || null;
+      closeQuickSearch();
+      openModal('watching');
+      if (activeMatch) {
+        document.getElementById('item-name').value = activeMatch.title || query;
+        if (activeMatch.mediaType) document.getElementById('item-type').value = activeMatch.mediaType;
+        if (activeMatch.year) document.getElementById('item-year').value = activeMatch.year;
+        if (activeMatch.poster) {
+          selectedImageUrl = activeMatch.poster;
+          selectedTmdbId = activeMatch.id || null;
+          selectedTmdbMediaType = activeMatch.mediaType || null;
+          const preview = document.getElementById('selected-image');
+          preview.className = 'selected-image';
+          preview.innerHTML = `
+            <img src="${escapeHtml(activeMatch.poster)}" alt="">
+            <span>Selected: ${escapeHtml(activeMatch.title)}${activeMatch.year ? ` (${escapeHtml(activeMatch.year)})` : ''}</span>
+            <button type="button" class="remove-image-btn" onclick="removeImage()">Remove</button>
+          `;
+          preview.hidden = false;
+          if (activeMatch.id && activeMatch.mediaType) {
+            loadModalWatchProviders(activeMatch.id, activeMatch.mediaType);
+          }
+        }
+      } else if (query) {
+        document.getElementById('item-name').value = query;
+      }
+      const details = document.getElementById('modal-find-links');
+      if (details) details.open = true;
+    }
+
+    // =====================================================
+    // MANAGE SEARCH SITES DIALOG
+    // =====================================================
+    function showSitesFeedback(msg, isError) {
+      const el = document.getElementById('sites-feedback');
+      if (!el) return;
+      el.textContent = msg;
+      el.className = isError ? 'sites-feedback error' : 'sites-feedback';
+      el.hidden = false;
+    }
+
+    function clearSitesFeedback() {
+      const el = document.getElementById('sites-feedback');
+      if (el) el.hidden = true;
+    }
+
+    function openManageSites() {
+      cancelEditSite();
+      clearSitesFeedback();
+      resetSitesArmed = false;
+      clearTimeout(resetSitesTimer);
+      const resetBtn = document.getElementById('reset-sites-btn');
+      if (resetBtn) resetBtn.textContent = 'Reset defaults';
+
+      renderManageSitesList();
+      const dialog = document.getElementById('manage-sites-dialog');
+      if (!dialog.open) dialog.showModal();
+      document.getElementById('site-edit-name').focus();
+    }
+
+    function closeManageSites() {
+      const dialog = document.getElementById('manage-sites-dialog');
+      if (dialog && dialog.open) dialog.close();
+    }
+
+    function renderManageSitesList() {
+      const listEl = document.getElementById('sites-manage-list');
+      const countEl = document.getElementById('sites-count-label');
+      if (!listEl) return;
+
+      if (countEl) {
+        countEl.textContent = searchSites.length === 1 ? '1 search site' : `${searchSites.length} search sites`;
+      }
+
+      if (searchSites.length === 0) {
+        listEl.innerHTML = '<div class="empty-state">No search sites yet. Add one above or click Reset defaults.</div>';
+        return;
+      }
+
+      listEl.innerHTML = searchSites.map((site, idx) => `
+        <div class="site-manage-row ${editingSiteIndex === idx ? 'editing' : ''}">
+          <div class="site-manage-info">
+            <span class="site-manage-name">${escapeHtml(site.name)}</span>
+            <span class="site-manage-url" title="${escapeHtml(site.url)}">${escapeHtml(site.url)}</span>
+          </div>
+          <div class="site-manage-actions">
+            <button type="button" class="site-action-btn" onclick="moveSite(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} aria-label="Move ${escapeHtml(site.name)} up" title="Move up">&#8593;</button>
+            <button type="button" class="site-action-btn" onclick="moveSite(${idx}, 1)" ${idx === searchSites.length - 1 ? 'disabled' : ''} aria-label="Move ${escapeHtml(site.name)} down" title="Move down">&#8595;</button>
+            <button type="button" class="site-action-btn" onclick="startEditSite(${idx})">Edit</button>
+            <button type="button" class="site-action-btn delete" onclick="deleteSite(${idx})">Remove</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function startEditSite(index) {
+      const site = searchSites[index];
+      if (!site) return;
+      editingSiteIndex = index;
+      clearSitesFeedback();
+      document.getElementById('site-edit-name').value = site.name;
+      document.getElementById('site-edit-url').value = site.url;
+      document.getElementById('site-save-btn').textContent = 'Save Site';
+      document.getElementById('site-cancel-edit-btn').hidden = false;
+      renderManageSitesList();
+      document.getElementById('site-edit-name').focus();
+    }
+
+    function cancelEditSite() {
+      editingSiteIndex = null;
+      document.getElementById('site-edit-name').value = '';
+      document.getElementById('site-edit-url').value = '';
+      document.getElementById('site-save-btn').textContent = 'Add Site';
+      document.getElementById('site-cancel-edit-btn').hidden = true;
+      renderManageSitesList();
+    }
+
+    function saveSiteForm(event) {
+      if (event) event.preventDefault();
+      const nameInput = document.getElementById('site-edit-name');
+      const urlInput = document.getElementById('site-edit-url');
+      const name = nameInput.value.trim();
+      const url = urlInput.value.trim();
+
+      if (!name) {
+        showSitesFeedback('Enter a site name.', true);
+        nameInput.focus();
+        return;
+      }
+      if (!url || !buildSearchUrl(url, 'test')) {
+        showSitesFeedback('Enter a valid search URL starting with http:// or https://.', true);
+        urlInput.focus();
+        return;
+      }
+
+      if (editingSiteIndex !== null && searchSites[editingSiteIndex]) {
+        searchSites[editingSiteIndex] = {
+          ...searchSites[editingSiteIndex],
+          name,
+          url
+        };
+        cancelEditSite();
+        saveSearchSites(`Updated "${name}".`);
+      } else {
+        searchSites.push({
+          id: makeSiteId(name),
+          name,
+          url
+        });
+        cancelEditSite();
+        saveSearchSites(`Added "${name}".`);
+      }
+    }
+
+    function moveSite(index, delta) {
+      const target = index + delta;
+      if (target < 0 || target >= searchSites.length) return;
+      const [moved] = searchSites.splice(index, 1);
+      searchSites.splice(target, 0, moved);
+      if (editingSiteIndex === index) {
+        editingSiteIndex = target;
+      } else if (editingSiteIndex === target) {
+        editingSiteIndex = index;
+      }
+      saveSearchSites(`Reordered "${moved.name}".`);
+    }
+
+    function deleteSite(index) {
+      const site = searchSites[index];
+      if (!site) return;
+      searchSites.splice(index, 1);
+      if (editingSiteIndex === index) {
+        cancelEditSite();
+      } else if (editingSiteIndex !== null && editingSiteIndex > index) {
+        editingSiteIndex--;
+      }
+      saveSearchSites(`Removed "${site.name}".`);
+    }
+
+    function testSiteForm() {
+      const urlInput = document.getElementById('site-edit-url');
+      const url = urlInput.value.trim();
+      const sampleQuery = (
+        document.getElementById('quick-search-query')?.value.trim() ||
+        document.getElementById('item-name')?.value.trim() ||
+        'The Pitt'
+      );
+      const built = buildSearchUrl(url, sampleQuery);
+      if (!built) {
+        showSitesFeedback('Enter a valid http:// or https:// URL template to test.', true);
+        urlInput.focus();
+        return;
+      }
+      clearSitesFeedback();
+      window.open(built, '_blank', 'noopener,noreferrer');
+    }
+
+    function resetDefaultSites() {
+      const btn = document.getElementById('reset-sites-btn');
+      if (!resetSitesArmed) {
+        resetSitesArmed = true;
+        if (btn) btn.textContent = 'Click again to reset';
+        clearTimeout(resetSitesTimer);
+        resetSitesTimer = setTimeout(() => {
+          resetSitesArmed = false;
+          if (btn) btn.textContent = 'Reset defaults';
+        }, 4000);
+        return;
+      }
+      resetSitesArmed = false;
+      clearTimeout(resetSitesTimer);
+      if (btn) btn.textContent = 'Reset defaults';
+      searchSites = DEFAULT_SEARCH_SITES.map((s) => ({ ...s }));
+      cancelEditSite();
+      saveSearchSites('Restored default search sites.');
     }
 
     // =====================================================
@@ -2990,12 +4270,12 @@
     }
 
     function openModal(section) {
-      lastFocusedBeforeModal = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       resetModalFields();
       currentSection = section || 'watching';
       editingSection = null;
       editingIndex = null;
       setSectionRadio(currentSection);
+      renderSearchSiteButtons();
 
       document.getElementById('modal-title').textContent = 'Add Media';
       document.getElementById('save-btn').textContent = 'Add';
@@ -3012,13 +4292,13 @@
       const item = data[section] && data[section][index];
       if (!item) return;
 
-      lastFocusedBeforeModal = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       resetModalFields();
 
       currentSection = section;
       editingSection = section;
       editingIndex = index;
       setSectionRadio(section);
+      renderSearchSiteButtons();
 
       document.getElementById('modal-title').textContent = 'Edit Media';
       document.getElementById('save-btn').textContent = 'Save Changes';
@@ -3040,6 +4320,12 @@
           <button type="button" class="remove-image-btn" onclick="removeImage()">Remove</button>
         `;
         preview.hidden = false;
+      }
+
+      if (item.tmdbId) {
+        selectedTmdbId = item.tmdbId;
+        selectedTmdbMediaType = item.type || (inferMediaType(item) === 'movie' ? 'movie' : 'series');
+        loadModalWatchProviders(selectedTmdbId, selectedTmdbMediaType);
       }
 
       const dialog = document.getElementById('media-dialog');
@@ -3090,11 +4376,17 @@
       if (selectedImageUrl) {
         item.image = selectedImageUrl;
       }
+      if (selectedTmdbId) {
+        item.tmdbId = selectedTmdbId;
+      }
 
       if (editingIndex !== null && editingSection !== null) {
         const prev = data[editingSection][editingIndex] || {};
         if (selectedImageUrl === null && prev.image) {
           item.image = prev.image;
+        }
+        if (!item.tmdbId && prev.tmdbId) {
+          item.tmdbId = prev.tmdbId;
         }
         if (prev.addedAt) item.addedAt = prev.addedAt;
         if (prev.watchedAt) item.watchedAt = prev.watchedAt;
@@ -3318,8 +4610,7 @@
 
       // Keyboard shortcut: "/" to search, Cmd/Ctrl+Z to undo when not typing
       document.addEventListener('keydown', (e) => {
-        const dialog = document.getElementById('media-dialog');
-        if (dialog && dialog.open) return;
+        if (document.querySelector('dialog[open]')) return;
 
         const tag = (e.target && e.target.tagName || '').toLowerCase();
         const inField = tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable);
@@ -3333,6 +4624,18 @@
         }
       });
 
+      // Clickable TMDB provider chips fill the target Source field
+      document.addEventListener('click', (e) => {
+        const chip = e.target.closest('button.provider-chip[data-provider-name]');
+        if (!chip) return;
+        const targetId = chip.dataset.sourceTarget;
+        const input = targetId ? document.getElementById(targetId) : null;
+        if (input) {
+          input.value = chip.dataset.providerName;
+          input.focus();
+        }
+      });
+
       // Modal form submit & Enter in title field searches TMDB
       document.getElementById('media-form').addEventListener('submit', saveItem);
       document.getElementById('item-name').addEventListener('keydown', (e) => {
@@ -3342,28 +4645,46 @@
         }
       });
 
-      // Native dialog close cleanup + light-dismiss fallback for browsers without closedBy
+      // Quick search & manage sites form handlers
+      document.getElementById('quick-search-form').addEventListener('submit', runQuickTmdbLookup);
+      document.getElementById('quick-update-form').addEventListener('submit', saveQuickCardLink);
+      document.getElementById('site-editor-form').addEventListener('submit', saveSiteForm);
+
+      // Native dialog close cleanup
       const dialog = document.getElementById('media-dialog');
       dialog.addEventListener('close', () => {
         resetModalFields();
         editingSection = null;
         editingIndex = null;
-        if (lastFocusedBeforeModal && document.contains(lastFocusedBeforeModal)) {
-          lastFocusedBeforeModal.focus();
-        }
       });
 
+      const quickDialog = document.getElementById('quick-search-dialog');
+      quickDialog.addEventListener('close', () => {
+        quickSearchContext = null;
+        quickTmdbResults = [];
+        quickActiveMatchIndex = 0;
+      });
+
+      const sitesDialog = document.getElementById('manage-sites-dialog');
+      sitesDialog.addEventListener('close', () => {
+        cancelEditSite();
+        clearSitesFeedback();
+      });
+
+      // Light-dismiss fallback for browsers without closedBy (pointerdown + pointerup outside)
       if (!('closedBy' in HTMLDialogElement.prototype)) {
-        dialog.addEventListener('click', (event) => {
-          if (event.target !== dialog) return;
-          const rect = dialog.getBoundingClientRect();
-          const isInside = (
-            rect.top <= event.clientY &&
-            event.clientY <= rect.top + rect.height &&
-            rect.left <= event.clientX &&
-            event.clientX <= rect.left + rect.width
-          );
-          if (!isInside) dialog.close();
+        const isOutsideDialog = (e, dlg) => {
+          const r = dlg.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        document.querySelectorAll('dialog[closedby="any"]').forEach((dlg) => {
+          let pressedOutside = false;
+          dlg.addEventListener('pointerdown', (e) => {
+            pressedOutside = isOutsideDialog(e, dlg);
+          });
+          dlg.addEventListener('pointerup', (e) => {
+            if (pressedOutside && isOutsideDialog(e, dlg)) dlg.close();
+          });
         });
       }
 
@@ -3381,6 +4702,7 @@
     }
 
     // Initialize
+    loadSearchSitesFromLocalStorage();
     wireEvents();
     initFirebase();
   </script>
