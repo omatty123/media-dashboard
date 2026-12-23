@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Banglangdang Media Dashboard</title>
+  <title>The Hopper</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='8' y='20' width='84' height='60' rx='10' fill='%231e3a8a'/><rect x='16' y='28' width='68' height='44' rx='5' fill='%23ffffff'/><polygon points='43,39 43,61 63,50' fill='%231e3a8a'/></svg>">
 
   <!-- Open Graph -->
-  <meta property="og:title" content="Banglangdang Media Dashboard">
+  <meta property="og:title" content="The Hopper">
   <meta property="og:description" content="Personal tracker for shows, movies, and dramas with TMDB posters and streaming links.">
   <meta property="og:image" content="https://omatty123.github.io/media-dashboard/og-image.png">
   <meta property="og:image:width" content="1200">
@@ -17,7 +17,7 @@
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Banglangdang Media Dashboard">
+  <meta name="twitter:title" content="The Hopper">
   <meta name="twitter:description" content="Personal tracker for shows, movies, and dramas with TMDB posters and streaming links.">
   <meta name="twitter:image" content="https://omatty123.github.io/media-dashboard/og-image.png">
 
@@ -2106,6 +2106,17 @@
       }
     }
 
+    @media (max-width: 420px) {
+      .mobile-bar .status-pill { padding: 5px; }
+      .mobile-bar .status-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+    }
+
     /* Print (clean black & white) */
     @media print {
       .sidebar,
@@ -2162,7 +2173,7 @@
         <a class="mobile-back" href="https://omatty123.github.io/life-dashboard/" aria-label="Back to Life Dashboard" title="Back to Life Dashboard">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
         </a>
-        <span class="mobile-title">BLD Media Dashboard</span>
+        <span class="mobile-title">The Hopper</span>
       </div>
       <div class="mobile-bar-actions">
         <span class="status-pill" id="status-mobile"><span class="status-dot" aria-hidden="true"></span><span class="status-label">Connecting</span></span>
@@ -2194,7 +2205,7 @@
         <div class="brand-mark" aria-hidden="true">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><polygon points="10 9 15 12 10 15 10 9" fill="currentColor" stroke="none"/></svg>
         </div>
-        <span class="brand-name">BLD Media Dashboard</span>
+        <span class="brand-name">The Hopper</span>
       </div>
 
       <nav class="sidebar-nav" aria-label="Sections">
@@ -2257,7 +2268,7 @@
     <!-- Main Content -->
     <main class="main-content">
       <header class="page-header">
-        <h1>Media Dashboard</h1>
+        <h1>The Hopper</h1>
         <div class="header-actions">
           <button type="button" class="undo-header-btn" id="undo-header-btn" onclick="undoLastAction()" hidden>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
@@ -2844,6 +2855,7 @@
         if (!el) return;
         const label = el.querySelector('.status-label');
         if (label) label.textContent = text;
+        el.title = text;
         el.className = 'status-pill';
         if (state === 'offline') el.classList.add('offline');
         if (state === 'saving') el.classList.add('saving');
