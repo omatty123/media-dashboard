@@ -1,0 +1,22 @@
+.hopper-tools { display:flex; gap:8px; flex-wrap:wrap; margin:-6px 0 20px; }
+.hopper-tools button { font-size:12px; padding:6px 10px; border-radius:8px; border:1px solid var(--border); background:white; color:var(--ink-secondary); cursor:pointer; }
+.hopper-tools button[aria-pressed=true], .hopper-tools button:hover { background:var(--accent-soft); color:var(--accent); }
+#picker-query { width:100%; border:1px solid var(--border-strong); border-radius:8px; padding:12px; font:inherit; font-size:16px; }
+#picker-status, #check-date, .check-info { color:var(--ink-secondary); font-size:13px; margin:10px 0; }
+#picker-list { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px 12px; }
+#picker-list button, #review-list button { font:inherit; color:inherit; background:white; border:0; cursor:pointer; text-align:left; }
+#picker-list button { display:flex; flex-direction:column; gap:3px; min-width:0; font-size:13px; }
+#picker-list img, #picker-list .no-art { width:100%; aspect-ratio:2/3; object-fit:cover; border-radius:7px; background:var(--surface-subtle); margin-bottom:4px; }
+#picker-list button:disabled { cursor:default; color:var(--ink-muted); }
+#picker-list button:disabled img { opacity:.55; }
+#picker-list button:enabled:hover img { outline:2px solid var(--accent); }
+#picker-list button:enabled span, #review-list button > span:last-child { color:var(--accent); font-weight:600; font-size:12px; white-space:nowrap; }
+#picker-list strong { overflow-wrap:anywhere; }
+#picker-list small, #review-list small { display:block; color:var(--ink-secondary); font-size:12px; }
+#review-list button { display:flex; align-items:center; justify-content:space-between; gap:12px; border-top:1px solid var(--border); width:100%; padding:12px 0; font-size:14px; }
+#review-list button:hover { background:var(--surface-subtle); }
+.saved-stream { font-size:12px; color:var(--accent); padding:6px; text-align:center; }
+@media(max-width:520px) { #picker-list { grid-template-columns:repeat(3,minmax(0,1fr)); } .hopper-tools button { min-height:36px; } }
+@media print { .hopper-tools { display:none; } }
+.hopper-tools { align-items:center; }
+#scan-mac { font-size:12px; padding:5px; }

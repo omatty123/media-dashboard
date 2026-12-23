@@ -2208,6 +2208,7 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="hopper-tools.css">
 </head>
 <body>
   <!-- Mobile / Narrow Top Bar -->
@@ -2222,7 +2223,7 @@
       <div class="mobile-bar-actions">
         <span class="status-pill" id="status-mobile"><span class="status-dot" aria-hidden="true"></span><span class="status-label">Connecting</span></span>
         <button type="button" class="undo-header-btn mobile-find-btn" onclick="openQuickSearch()">Find</button>
-        <button type="button" class="primary-btn" onclick="openModal('watching')">+ Add</button>
+        <button type="button" class="primary-btn" onclick="openPicker()">+ Add</button>
       </div>
     </div>
     <nav class="mobile-nav" aria-label="Sections">
@@ -2322,7 +2323,7 @@
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
             <span>Find Media</span>
           </button>
-          <button type="button" class="primary-btn" onclick="openModal('watching')">+ Add Media</button>
+          <button type="button" class="primary-btn" onclick="openPicker()">+ Quick Add</button>
         </div>
       </header>
 
@@ -2368,6 +2369,12 @@
         </div>
       </div>
 
+      <div class="hopper-tools">
+        <button type="button" id="downloads-btn" aria-pressed="false" onclick="filterState.downloads = !filterState.downloads; render()">My Downloads</button>
+        <a class="inline-link-btn" id="scan-mac" href="http://mattybook.local:1976/#downloads" rel="noopener noreferrer" target="_blank" hidden>Check other Mac downloads ↗</a>
+        <button type="button" id="check-btn" onclick="showReport()">Link checks</button>
+      </div>
+
       <section class="category" id="watching" aria-labelledby="watching-heading">
         <div class="category-header">
           <div class="category-title-group">
@@ -2385,7 +2392,7 @@
             <h2 id="hopper-heading">In the Hopper</h2>
             <span class="item-count" id="hopper-count"></span>
           </div>
-          <button type="button" class="section-add-btn" onclick="openModal('hopper')">+ Add</button>
+          <button type="button" class="section-add-btn" onclick="openPicker()">+ Add</button>
         </div>
         <div class="grid" id="hopper-grid" data-section="hopper"></div>
       </section>
@@ -2456,6 +2463,37 @@
       </div>
     </main>
   </div>
+
+  <dialog class="media-dialog" id="quick-picker" closedby="any" aria-labelledby="picker-title">
+    <div class="dialog-form">
+      <div class="dialog-header">
+        <h3 id="picker-title">Quick Add</h3>
+        <button class="dialog-close-btn" type="button" onclick="quickDialog.close()" aria-label="Close">✕</button>
+      </div>
+      <div class="dialog-body">
+        <input type="search" id="picker-query" aria-label="Movie or series title" placeholder="Title or title and year" autocomplete="off">
+        <p id="picker-status" role="status"></p>
+        <div id="picker-list"></div>
+      </div>
+      <div class="dialog-footer">
+        <button type="button" class="secondary-btn" onclick="manualAdd()">Add manually</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="media-dialog" id="review-links" closedby="any" aria-labelledby="review-title">
+    <div class="dialog-form">
+      <div class="dialog-header">
+        <h3 id="review-title">Link checks</h3>
+        <button type="button" class="dialog-close-btn" onclick="this.closest('dialog').close()" aria-label="Close">✕</button>
+      </div>
+      <div class="dialog-body">
+        <p id="check-date"></p>
+        <div id="review-list"></div>
+        <p class="check-info">Weekly checks test page availability. Playback may still require a sign-in.</p>
+      </div>
+    </div>
+  </dialog>
 
   <!-- Add / Edit Native Modal Dialog -->
   <dialog class="media-dialog" id="media-dialog" closedby="any" aria-labelledby="modal-title">
@@ -2869,7 +2907,7 @@
 
     function isFilteringOrSorting() {
       return Boolean(
-        filterState.query.trim() ||
+        filterState.downloads || filterState.query.trim() ||
         filterState.type !== 'all' ||
         filterState.source !== 'all' ||
         filterState.sort !== 'manual'
@@ -2915,6 +2953,7 @@
           const val = snapshot.val();
           if (val) {
             data = normalizeData(val);
+            readReport(val.linkChecks);
             if (Array.isArray(val.searchSites)) {
               searchSites = normalizeSearchSites(val.searchSites);
               searchSitesConfigured = true;
@@ -3195,6 +3234,7 @@
         });
       }
 
+      if (filterState.downloads) entries = entries.filter(({item}) => localMovie(item));
       if (filterState.type !== 'all') {
         entries = entries.filter(({ item }) => inferMediaType(item) === filterState.type);
       }
@@ -3214,6 +3254,7 @@
 
     function render() {
       cancelDrag();
+      updateTools();
       populateSourceOptions();
       const filtering = isFilteringOrSorting();
       let totalVisible = 0;
@@ -3289,7 +3330,9 @@
 
     function renderCard(item, section, index, draggableEnabled) {
       const title = escapeHtml(item.name || 'Untitled');
-      const url = safeUrl(item.url);
+      const local = localMovie(item);
+      const saved = safeUrl(item.url);
+      const url = local || saved;
       const imageUrl = safeUrl(item.image);
       const episode = cleanDisplayEpisode(item).replace(/^(movie|film)$/i, '');
       const source = cleanDisplaySource(item.source);
@@ -3300,7 +3343,9 @@
 
       const metaParts = [];
       if (year) metaParts.push(year);
-      if (source) metaParts.push(escapeHtml(source));
+      if (local) metaParts.push('Film Remote');
+      else if (!url) metaParts.push('Find link');
+      else if (source) metaParts.push(escapeHtml(source));
       else if (typeLabel) metaParts.push(typeLabel);
 
       const nextEp = section === 'watching' && inferredType !== 'movie' ? getNextEpisodeLabel(episode) : null;
@@ -3338,7 +3383,7 @@
 
       const mainWrapper = url
         ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="card-link" draggable="false">${cardBody}</a>`
-        : `<div class="card-link">${cardBody}</div>`;
+        : `<a href="#find" class="card-link" draggable="false" onclick="openQuickSearchForCard(event, '${section}', ${index})">${cardBody}</a>`;
 
       const moveButtons = SECTION_KEYS
         .filter((target) => target !== section)
@@ -3374,6 +3419,7 @@
           </button>
           <div class="card-footer" popover="auto" id="actions-${section}-${index}"
                onclick="if (event.target.closest('button') && this.isConnected) this.hidePopover()">
+            ${local && saved && saved !== local ? `<a class="saved-stream" target="_blank" rel="noopener noreferrer" href="${escapeHtml(saved)}">Open saved stream ↗</a>` : ''}
             <div class="move-group" aria-label="Move item">
               ${moveButtons}
             </div>
@@ -3399,7 +3445,8 @@
       const panel = button.popoverTargetElement;
       const rect = button.getBoundingClientRect();
       panel.style.left = Math.max(8, Math.min(innerWidth - 212, rect.right - 204)) + 'px';
-      panel.style.top = (rect.bottom + 116 < innerHeight ? rect.bottom + 4 : rect.top - 106) + 'px';
+      const height = panel.querySelector('.saved-stream') ? 148 : 106;
+      panel.style.top = (rect.bottom + height + 8 < innerHeight ? rect.bottom + 4 : rect.top - height) + 'px';
     }
 
     window.addEventListener('scroll', () => {
@@ -3407,6 +3454,7 @@
     }, {passive: true});
 
     function resetFilters() {
+      filterState.downloads = false;
       filterState.query = '';
       filterState.type = 'all';
       filterState.source = 'all';
@@ -3926,7 +3974,7 @@
       event.stopPropagation();
       const item = data[section] && data[section][index];
       if (!item) return;
-      openQuickSearch(item.name || '', { section, index });
+      openQuickSearch(item.name || '', { section, index, original: JSON.stringify(item) });
     }
 
     function closeQuickSearch() {
@@ -4101,6 +4149,11 @@
       const item = data[section] && data[section][index];
       if (!item) return;
 
+      if (quickSearchContext.original && quickSearchContext.original !== JSON.stringify(item)) {
+        closeQuickSearch();
+        showToast('The list changed. Please reopen the card.', false);
+        return;
+      }
       const rawUrl = document.getElementById('quick-update-url').value.trim();
       const source = document.getElementById('quick-update-source').value.trim();
       const errorEl = document.getElementById('quick-search-error');
@@ -4120,10 +4173,7 @@
       pushUndo(`Updated link for ${item.name}`);
       item.url = url;
       item.source = source;
-      const activeMatch = quickTmdbResults[quickActiveMatchIndex];
-      if (activeMatch && activeMatch.id && !item.tmdbId) {
-        item.tmdbId = activeMatch.id;
-      }
+
 
       saveToFirebase();
       render();
@@ -4500,6 +4550,7 @@
         if (!item.tmdbId && prev.tmdbId) {
           item.tmdbId = prev.tmdbId;
         }
+        if (prev.filmRemote && prev.tmdbId === item.tmdbId && prev.url === item.url) item.filmRemote = prev.filmRemote;
         if (prev.addedAt) item.addedAt = prev.addedAt;
         if (prev.watchedAt) item.watchedAt = prev.watchedAt;
 
@@ -4891,6 +4942,9 @@
       });
     }
 
+  </script>
+  <script src="hopper-tools.js"></script>
+  <script>
     // Initialize
     loadSearchSitesFromLocalStorage();
     wireEvents();
