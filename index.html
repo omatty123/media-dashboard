@@ -2211,6 +2211,11 @@
   <link rel="stylesheet" href="hopper-tools.css">
 </head>
 <body>
+  <div hidden id="sync-note" role="status"><span id="sync-text"></span>
+    <button id="retry-save" onclick="loaded ? flushDraft() : location.reload()">Retry</button>
+    <button id="save-copy" onclick="exportBackupJson()">Save copy</button>
+    <button id="use-cloud" onclick="useCloud()">Back up draft and load latest</button>
+  </div>
   <!-- Mobile / Narrow Top Bar -->
   <div class="mobile-bar">
     <div class="mobile-bar-top">
@@ -2221,6 +2226,7 @@
         <span class="mobile-title">The Hopper</span>
       </div>
       <div class="mobile-bar-actions">
+        <button type="button" class="undo-header-btn" id="undo-top" onclick="undoLastAction()" hidden>Undo</button>
         <span class="status-pill" id="status-mobile"><span class="status-dot" aria-hidden="true"></span><span class="status-label">Connecting</span></span>
         <button type="button" class="undo-header-btn mobile-find-btn" onclick="openQuickSearch()">Find</button>
         <button type="button" class="primary-btn" onclick="openPicker()">+ Add</button>
@@ -2229,11 +2235,11 @@
     <nav class="mobile-nav" aria-label="Sections">
       <a href="#watching" class="mobile-nav-pill active" data-section-nav="watching">Watching <span data-count="watching">0</span></a>
       <a href="#hopper" class="mobile-nav-pill" data-section-nav="hopper">Hopper <span data-count="hopper">0</span></a>
+      <a href="#watched" class="mobile-nav-pill" data-section-nav="watched">Watched <span data-count="watched">0</span></a>
       <a class="mobile-nav-pill film-remote" href="http://mattybook.local:1976/" target="_blank" rel="noopener noreferrer" aria-label="Film Remote on home Wi-Fi (opens in a new tab)">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 8V5a1 1 0 0 1 1-1h18a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-7M2 12a8 8 0 0 1 8 8M2 16a4 4 0 0 1 4 4M2 20h.01"/></svg>
         Film Remote
       </a>
-      <a href="#watched" class="mobile-nav-pill" data-section-nav="watched">Watched <span data-count="watched">0</span></a>
       <a href="#collections" class="mobile-nav-pill" data-section-nav="collections">Collections <span data-count="collections">3</span></a>
     </nav>
   </div>
@@ -2372,6 +2378,7 @@
       <div class="hopper-tools">
         <button type="button" id="downloads-btn" aria-pressed="false" onclick="filterState.downloads = !filterState.downloads; render()">My Downloads</button>
         <a class="inline-link-btn" id="scan-mac" href="http://mattybook.local:1976/#downloads" rel="noopener noreferrer" target="_blank" hidden>Check other Mac downloads ↗</a>
+        <button type="button" id="prefer-stream" aria-pressed="false" onclick="toggleStreams()">Prefer streams</button>
         <button type="button" id="check-btn" onclick="showReport()">Link checks</button>
       </div>
 
@@ -2661,6 +2668,7 @@
       </div>
 
       <div class="dialog-body">
+        <button type="button" class="secondary-btn" id="restore-site" hidden>Undo removal</button>
         <div class="sites-feedback" id="sites-feedback" role="status" hidden></div>
 
         <form class="sites-editor" id="site-editor-form" novalidate>
@@ -2710,7 +2718,7 @@
   <!-- Conditional Popover Polyfill (only when native Popover API is absent) -->
   <script type="module">
     if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
-      import('https://unpkg.com/@oddbird/popover-polyfill@latest/dist/popover.min.js');
+      import('https://unpkg.com/@oddbird/popover-polyfill@0.7.3/dist/popover.min.js');
     }
   </script>
 
@@ -2940,20 +2948,30 @@
       if (!checkFirebaseConfig() || typeof firebase === 'undefined') {
         document.getElementById('setup-notice').hidden = false;
         setStatus('Not configured', 'offline');
-        loadFromLocalStorage();
+        syncNotice('Library offline. Editing is paused.',true);
+        if (!pending) loadFromLocalStorage();
         return;
       }
 
       try {
         firebase.initializeApp(firebaseConfig);
         db = firebase.database();
-        isConfigured = true;
+        const waiting = setTimeout(() => {
+          if (!loaded) syncNotice('Still connecting. Editing is paused.',true);
+        },8000);
 
         db.ref('media').on('value', (snapshot) => {
-          const val = snapshot.val();
+          clearTimeout(waiting);
+          isConfigured = true;
+          const val = snapshot.val() || {};
+          if (SECTION_KEYS.some(key=>val[key] != null && !Array.isArray(val[key]))) {
+            loaded = false;
+            syncNotice('Unexpected list format. Editing is paused.',true);
+            return;
+          }
+          const reportChanged = !sameList(report.ready,val.linkChecks?.ready);
           if (val) {
-            data = normalizeData(val);
-            readReport(val.linkChecks);
+
             if (Array.isArray(val.searchSites)) {
               searchSites = normalizeSearchSites(val.searchSites);
               searchSitesConfigured = true;
@@ -2968,49 +2986,32 @@
               } catch (_) {}
             }
           }
-          render();
+          receiveLists(val);
+          readReport(val.linkChecks);
+          if (reportChanged && !drag) render();
           renderSearchSiteButtons();
           if (document.getElementById('manage-sites-dialog')?.open) {
             renderManageSitesList();
           }
-          setStatus('Connected', 'online');
+
         }, (error) => {
           console.warn('Firebase unavailable; using local/static data:', error);
+          loaded = false;
           isConfigured = false;
           db = null;
           setStatus('Local fallback', 'local');
-          loadFromLocalStorage();
+          syncNotice('Library offline. Editing is paused.',true);
+          if (!pending) loadFromLocalStorage();
         });
       } catch (error) {
         console.warn('Firebase unavailable; using local/static data:', error);
+        loaded = false;
         isConfigured = false;
         db = null;
         setStatus('Local fallback', 'local');
-        loadFromLocalStorage();
+        syncNotice('Library offline. Editing is paused.',true);
+        if (!pending) loadFromLocalStorage();
       }
-    }
-
-    function saveToFirebase() {
-      if (isConfigured && db) {
-        setStatus('Saving...', 'saving');
-        db.ref('media').update({
-          watching: data.watching,
-          hopper: data.hopper,
-          watched: data.watched
-        })
-          .then(() => setStatus('Saved', 'online'))
-          .catch((err) => {
-            console.warn('Firebase save unavailable; saved locally:', err);
-            isConfigured = false;
-            db = null;
-            setStatus('Local only', 'local');
-          });
-      } else {
-        setStatus('Local only', 'local');
-      }
-      try {
-        localStorage.setItem('mediaData', JSON.stringify(data));
-      } catch (_) {}
     }
 
     function loadSearchSitesFromLocalStorage() {
@@ -3059,7 +3060,8 @@
     }
 
     function loadFromLocalStorage() {
-      const stored = localStorage.getItem('mediaData');
+      let stored;
+      try { stored = localStorage.getItem('mediaData'); } catch {}
       if (stored) {
         try {
           data = normalizeData(JSON.parse(stored));
@@ -3079,19 +3081,11 @@
     // =====================================================
     // UNDO & ACCESSIBLE TOAST
     // =====================================================
-    function pushUndo(description) {
-      undoStack.push({
-        description,
-        snapshot: JSON.parse(JSON.stringify(data))
-      });
-      if (undoStack.length > 20) undoStack.shift();
-      updateUndoButtons();
-    }
-
     function updateUndoButtons() {
       const hasUndo = undoStack.length > 0;
       const top = hasUndo ? undoStack[undoStack.length - 1] : null;
       const headerBtn = document.getElementById('undo-header-btn');
+      document.getElementById('undo-top').hidden = !hasUndo;
       const mobileBtn = document.getElementById('undo-mobile-btn');
       if (headerBtn) {
         headerBtn.hidden = !hasUndo;
@@ -3100,16 +3094,6 @@
       if (mobileBtn) {
         mobileBtn.hidden = !hasUndo;
       }
-    }
-
-    function undoLastAction() {
-      const entry = undoStack.pop();
-      if (!entry) return;
-      data = normalizeData(entry.snapshot);
-      saveToFirebase();
-      render();
-      updateUndoButtons();
-      showToast(`Undid: ${entry.description}`, false);
     }
 
     function announceForScreenReaders(message, hasActions) {
@@ -3332,7 +3316,8 @@
       const title = escapeHtml(item.name || 'Untitled');
       const local = localMovie(item);
       const saved = safeUrl(item.url);
-      const url = local || saved;
+      const useStream = preferStream && !!local;
+      const url = useStream ? (saved.startsWith(remoteHome) ? '' : saved) : local || saved;
       const imageUrl = safeUrl(item.image);
       const episode = cleanDisplayEpisode(item).replace(/^(movie|film)$/i, '');
       const source = cleanDisplaySource(item.source);
@@ -3343,7 +3328,7 @@
 
       const metaParts = [];
       if (year) metaParts.push(year);
-      if (local) metaParts.push('Film Remote');
+      if (local) metaParts.push(useStream ? (url ? 'Stream' : 'Find link') : 'Film Remote');
       else if (!url) metaParts.push('Find link');
       else if (source) metaParts.push(escapeHtml(source));
       else if (typeLabel) metaParts.push(typeLabel);
@@ -3351,7 +3336,7 @@
       const nextEp = section === 'watching' && inferredType !== 'movie' ? getNextEpisodeLabel(episode) : null;
 
       const posterHtml = imageUrl
-        ? `<img draggable="false" src="${escapeHtml(imageUrl)}" alt="${title} poster" loading="lazy" decoding="async" onerror="this.parentElement.innerHTML='<div class=\\'card-poster-placeholder\\'><span>${title}</span></div>'">`
+        ? `<img draggable="false" src="${escapeHtml(imageUrl)}" alt="${title} poster" loading="lazy" decoding="async" data-fallback="${title}">`
         : `<div class="card-poster-placeholder">
              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v16M17 4v16M2 9h5M17 9h5M2 15h5M17 15h5"/></svg>
              <span>${title}</span>
@@ -3419,7 +3404,7 @@
           </button>
           <div class="card-footer" popover="auto" id="actions-${section}-${index}"
                onclick="if (event.target.closest('button') && this.isConnected) this.hidePopover()">
-            ${local && saved && saved !== local ? `<a class="saved-stream" target="_blank" rel="noopener noreferrer" href="${escapeHtml(saved)}">Open saved stream ↗</a>` : ''}
+            ${local && (useStream || (saved && saved !== local)) ? `<a class="saved-stream" target="_blank" rel="noopener noreferrer" href="${escapeHtml(useStream ? local : saved)}">${useStream ? "Film Remote" : "Open saved stream"} ↗</a>` : ''}
             <div class="move-group" aria-label="Move item">
               ${moveButtons}
             </div>
@@ -3472,6 +3457,7 @@
     // ACTIONS: STEP EPISODE, MOVE, DELETE, BACKUP
     // =====================================================
     function stepEpisode(event, section, index) {
+      if (!readyToChange()) return;
       event.preventDefault();
       event.stopPropagation();
 
@@ -3489,6 +3475,7 @@
     }
 
     function moveItem(event, fromSection, index, targetSection) {
+      if (!readyToChange()) return;
       event.preventDefault();
       event.stopPropagation();
 
@@ -3508,6 +3495,7 @@
     }
 
     function deleteItem(event, section, index) {
+      if (!readyToChange()) return;
       event.preventDefault();
       event.stopPropagation();
 
@@ -3540,6 +3528,7 @@
     // TMDB SEARCH & BATCH POSTER FETCH
     // =====================================================
     async function fetchAllImages() {
+      if (!readyToChange()) return;
       const btns = [
         document.getElementById('fetch-images-btn'),
         document.getElementById('fetch-images-mobile-btn')
@@ -3554,6 +3543,7 @@
         data[section].map((item, index) => ({ item, section, index }))
       ).filter(({ item }) => !item.image);
 
+      const posters = [];
       let updated = 0;
       for (const { item, section, index } of allItems) {
         try {
@@ -3571,7 +3561,7 @@
             .sort((a, b) => (b.popularity || 0) - (a.popularity || 0));
 
           if (results.length > 0) {
-            data[section][index].image = TMDB_IMAGE_BASE + results[0].poster_path;
+            posters.push([copyList(item), TMDB_IMAGE_BASE + results[0].poster_path]);
             updated++;
           }
 
@@ -3584,6 +3574,11 @@
         }
       }
 
+      updated = 0;
+      for (const [original,url] of posters) {
+        const match = locate(data,original);
+        if (match) { data[match.key][match.index].image = url; updated++; }
+      }
       if (updated > 0) {
         saveToFirebase();
       }
@@ -4143,13 +4138,20 @@
     }
 
     function saveQuickCardLink(event) {
+      if (!readyToChange()) return;
       if (event) event.preventDefault();
       if (!quickSearchContext) return;
-      const { section, index } = quickSearchContext;
+      const {section, original} = quickSearchContext;
+      const match = locate(data,JSON.parse(original));
+      if (!match || match.key !== section) {
+        closeQuickSearch();
+        return showToast('Card changed elsewhere. Reopen it to edit.',false);
+      }
+      const index = match.index;
       const item = data[section] && data[section][index];
       if (!item) return;
 
-      if (quickSearchContext.original && quickSearchContext.original !== JSON.stringify(item)) {
+      if (quickSearchContext.original && !sameList(JSON.parse(quickSearchContext.original),item)) {
         closeQuickSearch();
         showToast('The list changed. Please reopen the card.', false);
         return;
@@ -4301,6 +4303,7 @@
     }
 
     function saveSiteForm(event) {
+      if (!readyToChange()) return;
       if (event) event.preventDefault();
       const nameInput = document.getElementById('site-edit-name');
       const urlInput = document.getElementById('site-edit-url');
@@ -4338,6 +4341,7 @@
     }
 
     function moveSite(index, delta) {
+      if (!readyToChange()) return;
       const target = index + delta;
       if (target < 0 || target >= searchSites.length) return;
       const [moved] = searchSites.splice(index, 1);
@@ -4351,8 +4355,18 @@
     }
 
     function deleteSite(index) {
+      if (!readyToChange()) return;
       const site = searchSites[index];
       if (!site) return;
+      const restore = document.getElementById('restore-site');
+      restore.hidden = false;
+      restore.onclick = () => {
+        if (!readyToChange()) return;
+        restore.hidden = true;
+        if (searchSites.some(row => row.id === site.id)) return;
+        searchSites.splice(index,0,site);
+        saveSearchSites('Site restored.');
+      };
       searchSites.splice(index, 1);
       if (editingSiteIndex === index) {
         cancelEditSite();
@@ -4381,6 +4395,7 @@
     }
 
     function resetDefaultSites() {
+      if (!readyToChange()) return;
       const btn = document.getElementById('reset-sites-btn');
       if (!resetSitesArmed) {
         resetSitesArmed = true;
@@ -4432,6 +4447,7 @@
     }
 
     function openModal(section) {
+      if (!readyToChange()) return;
       resetModalFields();
       currentSection = section || 'watching';
       editingSection = null;
@@ -4448,6 +4464,7 @@
     }
 
     function editItem(event, section, index) {
+      if (!readyToChange()) return;
       event.preventDefault();
       event.stopPropagation();
 
@@ -4459,6 +4476,7 @@
       currentSection = section;
       editingSection = section;
       editingIndex = index;
+      editOriginal = copyList(item);
       setSectionRadio(section);
       renderSearchSiteButtons();
 
@@ -4503,6 +4521,7 @@
     }
 
     function saveItem(event) {
+      if (!readyToChange()) return;
       if (event) event.preventDefault();
 
       const name = document.getElementById('item-name').value.trim();
@@ -4543,7 +4562,11 @@
       }
 
       if (editingIndex !== null && editingSection !== null) {
-        const prev = data[editingSection][editingIndex] || {};
+        const match = locate(data,editOriginal);
+        if (!match || match.key !== editingSection) return showFormError('Card changed elsewhere. Reopen it to edit.');
+        editingIndex = match.index;
+        const prev = data[editingSection][editingIndex];
+        if (prev.cardId) item.cardId = prev.cardId;
         if (selectedImageUrl === null && prev.image) {
           item.image = prev.image;
         }
@@ -4569,6 +4592,9 @@
       } else {
         item.addedAt = new Date().toISOString().slice(0, 10);
         if (targetSection === 'watched') item.watchedAt = item.addedAt;
+        item.cardId = crypto.randomUUID();
+        const existing = duplicateSection(item);
+        if (existing) return showFormError('Already in ' + SECTION_LABELS[existing] + '.');
         pushUndo(`Added ${name}`);
         data[targetSection].unshift(item);
         saveToFirebase();
@@ -4582,11 +4608,12 @@
     // DRAG AND DROP (active in manual sort when unfiltered)
     // =====================================================
     function placeCard(card, section, slot) {
+      if (!readyToChange()) return;
       const from = card.dataset.section;
       const index = Number(card.dataset.index);
       if (from === section && index < slot) slot--;
       if (from === section && index === slot) return;
-      pushUndo('Moved title');
+      pushUndo('Moved title',data[from][index]);
       const [item] = data[from].splice(index, 1);
       if (section === 'watched' && from !== section) {
         item.watchedAt = new Date().toISOString().slice(0, 10);
@@ -4723,6 +4750,7 @@
     }
 
     function startDrag(e) {
+      if (!readyToChange()) return;
       if (drag || !e.isPrimary || e.button !== 0 || isFilteringOrSorting()) return;
       const card = e.currentTarget;
       const button = e.target.closest('.drag-grip') ||
@@ -4943,6 +4971,7 @@
     }
 
   </script>
+  <script src="hopper-sync.js"></script>
   <script src="hopper-tools.js"></script>
   <script>
     // Initialize

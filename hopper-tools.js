@@ -21,14 +21,15 @@ function localMovie(item) {
 function duplicateSection(candidate) {
   return SECTION_KEYS.find(key => data[key].some(item => {
     const type = inferMediaType(item);
-    if (type !== 'other' && type !== candidate.type) return false;
-    if (item.tmdbId) return String(item.tmdbId) === String(candidate.tmdbId);
+    if (type !== 'other' && inferMediaType(candidate) !== 'other' && type !== inferMediaType(candidate)) return false;
+    if (item.tmdbId && candidate.tmdbId) return String(item.tmdbId) === String(candidate.tmdbId);
     return item.name.trim().toLowerCase() === candidate.name.toLowerCase() &&
-      (!item.year || String(item.year) === candidate.year);
+      (!item.year || !candidate.year || String(item.year) === String(candidate.year));
   }));
 }
 
 function openPicker() {
+  if (!readyToChange()) return;
   pickerInput.value = filterState.query.trim();
   quickDialog.showModal();
   pickerInput.focus();
@@ -47,15 +48,24 @@ function queueLookup() {
 
 async function findPosters(query, version) {
   try {
-    const dated = query.match(/^(.+?)\s+\(?(19\d{2}|20\d{2})\)?$/);
+    let dated = query.match(/^(.+?)\s+\(?(19\d{2}|20\d{2})\)?$/);
+    if (dated && Number(dated[2]) > new Date().getFullYear()+3) dated = null;
     const term = dated ? dated[1] : query;
     const params = new URLSearchParams({api_key: TMDB_API_KEY, query: term});
     const response = await fetch('https://api.themoviedb.org/3/search/multi?' + params);
     if (!response.ok) throw Error();
     const result = await response.json();
     if (version !== lookupVersion || !quickDialog.open) return;
-    const matches = result.results.filter(r => ['movie','tv'].includes(r.media_type) &&
+    let matches = result.results.filter(r => ['movie','tv'].includes(r.media_type) &&
       (!dated || (r.release_date || r.first_air_date || '').startsWith(dated[2])));
+    if (dated && !query.endsWith(')')) {
+      params.set('query',query);
+      const extra = await fetch('https://api.themoviedb.org/3/search/multi?' + params).then(r=>r.json()).catch(()=>null);
+      if (version !== lookupVersion || !quickDialog.open) return;
+      const literal = (extra?.results || []).filter(r => ['movie','tv'].includes(r.media_type) &&
+        (!matches.length || (r.title || r.name || '').toLowerCase() === query.toLowerCase()));
+      matches = [...matches,...literal.filter(r=>!matches.some(m=>m.id===r.id && m.media_type===r.media_type))];
+    }
     const exact = r => (r.title || r.name || '').toLowerCase() === term.toLowerCase();
     matches.sort((a,b) => Number(exact(b)) - Number(exact(a)));
     matches.splice(12);
@@ -74,8 +84,9 @@ async function findPosters(query, version) {
         '<strong>' + escapeHtml(card.name) + '</strong><small>' + escapeHtml([card.year, movie ? 'Movie' : 'Series'].filter(Boolean).join(' · ')) +
         '</small><span>' + label + '</span>';
       button.onclick = () => {
-        if (duplicateSection(card) || version !== lookupVersion || !quickDialog.open) return;
+        if (!readyToChange() || duplicateSection(card) || version !== lookupVersion || !quickDialog.open) return;
         pushUndo('Added ' + card.name);
+        card.cardId = crypto.randomUUID();
         card.addedAt = new Date().toISOString().slice(0,10);
         data.hopper.unshift(card);
         saveToFirebase();
@@ -110,7 +121,7 @@ async function readReport(value) {
 }
 
 function linkStatus(item) {
-  if (localMovie(item)) return 'local';
+  if (localMovie(item) && (!preferStream || !item.url || item.url.startsWith(remoteHome))) return 'local';
   if (!safeUrl(item.url)) return 'missing';
   if (item.url.startsWith(remoteHome)) return report.checkedAt ? 'unavailable' : 'pending';
   return report.results?.[fingerprints.get(item.url)] || 'pending';
@@ -131,10 +142,11 @@ function showReport() {
   const list = document.getElementById('review-list');
   list.replaceChildren();
   const labels = {broken:'Unavailable',missing:'Add a link',unavailable:'Local copy unavailable',
-    restricted:'Sign-in or verification',unknown:'Could not reach',unchecked:'Not checked',pending:'Awaiting check'};
+    restricted:'Sign-in or verification',unknown:'Could not reach',unchecked:'Site or redirect outside supported list',pending:'Awaiting next Mac check'};
   const rows = SECTION_KEYS.flatMap(section => data[section].map((item,index) => ({item,section,index,status:linkStatus(item)})));
   const time = new Date(report.checkedAt);
-  const when = isNaN(time) ? 'First check pending' : 'Checked ' + time.toLocaleDateString();
+  const stale = Date.now() - time > 8*86400000;
+  const when = isNaN(time) ? 'First check pending' : (stale ? 'Check overdue · Last run ' : 'Checked ') + time.toLocaleDateString();
   document.getElementById('check-date').textContent = when + ' · ' + rows.filter(r => r.status === 'ok').length +
     ' pages reached · ' + rows.filter(r => r.status === 'local').length + ' local';
   for (const [status,label] of Object.entries(labels)) {
@@ -150,3 +162,23 @@ function showReport() {
   if (!list.childElementCount) list.textContent = 'No links need review.';
   if (!dialog.open) dialog.showModal();
 }
+
+let preferStream = false;
+try { preferStream = localStorage.getItem('preferStreams') === 'yes'; } catch {}
+const streamSwitch = document.getElementById('prefer-stream');
+streamSwitch.setAttribute('aria-pressed',String(preferStream));
+streamSwitch.title = 'Open saved streams first when away from home';
+function toggleStreams() {
+  preferStream = !preferStream;
+  try { localStorage.setItem('preferStreams',preferStream ? 'yes' : 'no'); } catch {}
+  streamSwitch.setAttribute('aria-pressed',String(preferStream));
+  render();
+}
+document.addEventListener('error',event=>{
+  const img = event.target;
+  if (!img.matches?.('img[data-fallback]')) return;
+  const label = document.createElement('div');
+  label.className = 'card-poster-placeholder';
+  label.textContent = img.dataset.fallback;
+  img.replaceWith(label);
+},true);
