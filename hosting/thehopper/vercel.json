@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/", "destination": "https://omatty123.github.io/media-dashboard/" },
+    { "source": "/:path*", "destination": "https://omatty123.github.io/media-dashboard/:path*" }
+  ]
+}
