@@ -668,16 +668,6 @@
       gap: 16px;
     }
 
-    .grid-watching {
-      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-      gap: 18px;
-    }
-
-    .grid-watched {
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-      gap: 14px;
-    }
-
     .grid-collections {
       grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
       gap: 16px;
@@ -777,9 +767,6 @@
       flex: 1;
     }
 
-    .grid-watched .card-content {
-      padding: 9px 10px 8px;
-    }
 
     .card-title {
       font-family: var(--font-display);
@@ -790,9 +777,6 @@
       color: var(--ink);
     }
 
-    .grid-watched .card-title {
-      font-size: 13.5px;
-    }
 
     .card-meta-row {
       display: flex;
@@ -878,15 +862,20 @@
       overflow: hidden;
     }
 
-    /* Card Footer Controls (always accessible on desktop & touch) */
-    .card-footer {
-      border-top: 1px solid var(--border);
-      background: var(--surface-subtle);
-      padding: 7px 8px 6px;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
+    .card-footer[popover] {
+      position: fixed;
+      inset: auto;
+      margin: 0;
+      width: min(204px, calc(100vw - 16px));
+      background: white;
+      padding: 8px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 5px 22px rgba(0,0,0,.14);
     }
+
+    .card-footer:popover-open { display: grid; gap: 6px; }
+    .card-footer:popover-open button { min-height: 38px; }
 
     .move-group {
       display: grid;
@@ -988,31 +977,37 @@
     }
 
     /* Drag and Drop */
-    .drag-grip {
+    .card-menu, .drag-grip {
       position: absolute;
-      top: 6px;
-      left: 6px;
+      top: 5px;
       z-index: 1;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      min-height: 34px;
-      padding: 0 9px 0 7px;
-      background: rgba(255,255,255,.96);
-      border: 1px solid var(--border);
-      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      width: 29px;
+      height: 29px;
+      padding: 0;
       color: var(--ink);
-      font: 600 12px var(--font-body, sans-serif);
+      background: rgba(255,255,255,.94);
+      border: 0;
+      border-radius: 7px;
+      box-shadow: 0 1px 3px rgba(0,0,0,.12);
+    }
+    .card-menu { right: 5px; cursor: pointer; }
+    .drag-grip {
+      left: 5px;
       cursor: grab;
       touch-action: none;
       user-select: none;
       -webkit-touch-callout: none;
     }
-
+    @media (hover: hover) and (pointer: fine) {
+      .card:not(:hover):not(:focus-within):not(:has(:popover-open)) .card-menu,
+      .card:not(:hover):not(:focus-within) .drag-grip { opacity: 0; }
+    }
     .drag-grip:active { cursor: grabbing; }
     .drag-grip svg { pointer-events: none; }
-    @media (pointer: coarse) { .drag-grip { min-height: 44px; } }
-    @media print { .drag-grip { display: none; } }
+    @media (pointer: coarse) { .card-menu::after, .drag-grip::after { content: ""; position: absolute; inset: -7px; } }
+    @media print { .card-menu, .drag-grip { display: none; } }
 
     body.moving, body.moving * { cursor: grabbing !important; user-select: none; }
     body.moving .card { transform: none; transition: none; }
@@ -2136,6 +2131,34 @@
         overflow: hidden;
         clip-path: inset(50%);
       }
+    }
+
+    /* Compact shelves. Keep the wider collection links separate. */
+    .grid[data-section] {
+      grid-template-columns: repeat(auto-fill, minmax(122px, 1fr));
+      gap: 18px 14px;
+    }
+    .card[data-section] {
+      border: 0;
+      border-radius: 8px;
+      box-shadow: none;
+    }
+    .card[data-section] .card-poster { border: 0; border-radius: 8px; }
+    .card[data-section] .card-content { padding: 7px 1px 2px; gap: 3px; }
+    .card[data-section] .card-title {
+      font-size: 13px;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+    .card[data-section] .card-meta-row { font-size: 11.5px; overflow-wrap: anywhere; }
+    .card[data-section] .episode-row { flex-wrap: wrap; margin: 0; }
+    .card[data-section] .episode-text { font-size: 11.5px; }
+    @media (max-width: 520px) {
+      .grid[data-section] { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px 10px; }
+      .card[data-section] .card-title { font-size: 12.5px; }
+    }
+    @media (max-width: 350px) {
+      .grid[data-section] { grid-template-columns: repeat(2,minmax(0,1fr)); }
     }
 
     /* Print (clean black & white) */
@@ -3268,7 +3291,7 @@
       const title = escapeHtml(item.name || 'Untitled');
       const url = safeUrl(item.url);
       const imageUrl = safeUrl(item.image);
-      const episode = cleanDisplayEpisode(item);
+      const episode = cleanDisplayEpisode(item).replace(/^(movie|film)$/i, '');
       const source = cleanDisplaySource(item.source);
       const year = item.year ? escapeHtml(String(item.year).slice(0, 4)) : '';
       const inferredType = inferMediaType(item);
@@ -3277,7 +3300,8 @@
 
       const metaParts = [];
       if (year) metaParts.push(year);
-      if (typeLabel) metaParts.push(typeLabel);
+      if (source) metaParts.push(escapeHtml(source));
+      else if (typeLabel) metaParts.push(typeLabel);
 
       const nextEp = section === 'watching' && inferredType !== 'movie' ? getNextEpisodeLabel(episode) : null;
 
@@ -3287,12 +3311,6 @@
              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v16M17 4v16M2 9h5M17 9h5M2 15h5M17 15h5"/></svg>
              <span>${title}</span>
            </div>`;
-
-      const linkBadge = url
-        ? `<span class="link-indicator" title="Opens streaming link" aria-hidden="true">
-             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
-           </span>`
-        : '';
 
       const episodeBlock = episode
         ? `<div class="episode-row">
@@ -3309,13 +3327,11 @@
       const cardBody = `
         <div class="card-poster">
           ${posterHtml}
-          ${linkBadge}
         </div>
         <div class="card-content">
           <span class="card-title">${title}</span>
           ${metaParts.length ? `<div class="card-meta-row">${metaParts.join(' · ')}</div>` : ''}
           ${episodeBlock}
-          ${source ? `<div class="card-tags"><span class="source-tag ${section === 'watched' ? 'watched-tag' : ''}">${escapeHtml(source)}</span></div>` : ''}
           ${notes ? `<p class="card-note">${notes}</p>` : ''}
         </div>
       `;
@@ -3343,14 +3359,21 @@
             <circle cx="2" cy="2" r="1.6"/><circle cx="8" cy="2" r="1.6"/>
             <circle cx="2" cy="8" r="1.6"/><circle cx="8" cy="8" r="1.6"/>
             <circle cx="2" cy="14" r="1.6"/><circle cx="8" cy="14" r="1.6"/>
-          </svg>Drag
+          </svg>
         </button>` : '';
 
       return `
         <article class="card" data-section="${section}" data-index="${index}" onpointerdown="startDrag(event)">
           ${grip}
           ${mainWrapper}
-          <div class="card-footer">
+          <button type="button" class="card-menu" title="More actions" aria-label="Actions for ${title}"
+                  popovertarget="actions-${section}-${index}" onclick="positionActions(this)">
+            <svg width="18" height="6" viewBox="0 0 18 6" fill="currentColor" aria-hidden="true">
+              <circle cx="3" cy="3" r="1.6"/><circle cx="9" cy="3" r="1.6"/><circle cx="15" cy="3" r="1.6"/>
+            </svg>
+          </button>
+          <div class="card-footer" popover="auto" id="actions-${section}-${index}"
+               onclick="if (event.target.closest('button') && this.isConnected) this.hidePopover()">
             <div class="move-group" aria-label="Move item">
               ${moveButtons}
             </div>
@@ -3371,6 +3394,17 @@
         </article>
       `;
     }
+
+    function positionActions(button) {
+      const panel = button.popoverTargetElement;
+      const rect = button.getBoundingClientRect();
+      panel.style.left = Math.max(8, Math.min(innerWidth - 212, rect.right - 204)) + 'px';
+      panel.style.top = (rect.bottom + 116 < innerHeight ? rect.bottom + 4 : rect.top - 106) + 'px';
+    }
+
+    window.addEventListener('scroll', () => {
+      document.querySelector('.card-footer:popover-open')?.hidePopover();
+    }, {passive: true});
 
     function resetFilters() {
       filterState.query = '';
@@ -4643,6 +4677,8 @@
       const button = e.target.closest('.drag-grip') ||
         (e.pointerType === 'mouse' && !e.target.closest('button') && e.target.closest('.card-link'));
       if (!button) return;
+      // Stop any smooth scroll before calculating card positions.
+      window.scrollTo({top: window.scrollY, behavior: 'instant'});
       button.didDrag = false;
       button.setPointerCapture(e.pointerId);
       drag = {button, card};
