@@ -662,6 +662,7 @@
 
     /* Grids */
     .grid {
+      position: relative;
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
       gap: 16px;
@@ -987,32 +988,52 @@
     }
 
     /* Drag and Drop */
-    .card[draggable="true"] {
+    .drag-grip {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 34px;
+      padding: 0 9px 0 7px;
+      background: rgba(255,255,255,.96);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      color: var(--ink);
+      font: 600 12px var(--font-body, sans-serif);
       cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-touch-callout: none;
     }
 
-    .card.dragging {
-      opacity: 0.45;
-      cursor: grabbing;
-      transform: scale(0.97);
-    }
+    .drag-grip:active { cursor: grabbing; }
+    .drag-grip svg { pointer-events: none; }
+    @media (pointer: coarse) { .drag-grip { min-height: 44px; } }
+    @media print { .drag-grip { display: none; } }
 
-    .grid.drag-over {
-      background: var(--accent-soft);
+    body.moving, body.moving * { cursor: grabbing !important; user-select: none; }
+    body.moving .card { transform: none; transition: none; }
+    .card[data-section] .card-link { user-select: none; }
+    body.moving .card.dragging {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 10000;
+      pointer-events: none;
+      box-shadow: 0 14px 32px rgba(0,0,0,.24);
+      will-change: transform;
+    }
+    .drag-slot {
+      border: 2px dashed var(--border-strong);
+      background: var(--surface-subtle);
       border-radius: var(--radius-md);
-      outline: 2px dashed var(--accent);
-      outline-offset: 6px;
+      pointer-events: none;
     }
-
-    .card.drop-before {
-      box-shadow: -4px 0 0 var(--accent), var(--shadow-md);
-      border-color: var(--accent);
-    }
-
-    .card.drop-after {
-      box-shadow: 4px 0 0 var(--accent), var(--shadow-md);
-      border-color: var(--accent);
-    }
+    body.moving { overflow-anchor: none; }
+    .drag-over { outline: 3px solid var(--accent); outline-offset: 2px; }
 
     /* Native Modal Dialog */
     dialog.media-dialog {
@@ -2662,16 +2683,9 @@
     };
 
     const DEFAULT_SEARCH_SITES = [
-      { id: 'flixmomo', name: 'Flixmomo', url: 'https://flixmomo.org/search?keyword={query}' },
+      { id: 'cineby', name: 'Cineby', url: 'https://cineby.tw/search?q={query}' },
       { id: 'asiaflix', name: 'Asiaflix', url: 'https://asiaflix.net/search?q={query}' },
-      { id: 'dramacool', name: 'Dramacool', url: 'https://dramacool9.com.ro/search?keyword={query}' },
-      { id: 'myasiantv', name: 'MyAsianTV', url: 'https://ww5.myasiantv.rest/search?s={query}' },
-      { id: 'kisskh', name: 'KissKH', url: 'https://kisskh.co/Search?q={query}' },
-      { id: 'goplay', name: 'GoPlay', url: 'https://goplay.su/search/{query}' },
-      { id: 'primeflix', name: 'PrimeFlix', url: 'https://primeflix-vercel.com/search?q={query}' },
-      { id: 'cineby', name: 'Cineby', url: 'https://www.cineby.app/search?q={query}' },
-      { id: 'netflix', name: 'Netflix', url: 'https://www.netflix.com/search?q={query}' },
-      { id: 'amazon', name: 'Amazon', url: 'https://www.amazon.com/s?k={query}' }
+      { id: 'dramacool', name: 'Dramacool', url: 'https://dramacool9.com.ro/?s={query}' }
     ];
 
     let db = null;
@@ -2715,9 +2729,7 @@
     let lastTriggerBeforeToast = null;
 
     // Drag state
-    let draggedItem = null;
-    let draggedSection = null;
-    let draggedIndex = null;
+    let drag = null;
 
     // =====================================================
     // SAFE HELPERS
@@ -3178,6 +3190,7 @@
     }
 
     function render() {
+      cancelDrag();
       populateSourceOptions();
       const filtering = isFilteringOrSorting();
       let totalVisible = 0;
@@ -3249,7 +3262,6 @@
       if (fetchBtn) fetchBtn.hidden = !hasMissingPosters;
       if (fetchMobileBtn) fetchMobileBtn.hidden = !hasMissingPosters;
 
-      setupDropZones();
     }
 
     function renderCard(item, section, index, draggableEnabled) {
@@ -3270,7 +3282,7 @@
       const nextEp = section === 'watching' && inferredType !== 'movie' ? getNextEpisodeLabel(episode) : null;
 
       const posterHtml = imageUrl
-        ? `<img src="${escapeHtml(imageUrl)}" alt="${title} poster" loading="lazy" decoding="async" onerror="this.parentElement.innerHTML='<div class=\\'card-poster-placeholder\\'><span>${title}</span></div>'">`
+        ? `<img draggable="false" src="${escapeHtml(imageUrl)}" alt="${title} poster" loading="lazy" decoding="async" onerror="this.parentElement.innerHTML='<div class=\\'card-poster-placeholder\\'><span>${title}</span></div>'">`
         : `<div class="card-poster-placeholder">
              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v16M17 4v16M2 9h5M17 9h5M2 15h5M17 15h5"/></svg>
              <span>${title}</span>
@@ -3309,7 +3321,7 @@
       `;
 
       const mainWrapper = url
-        ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="card-link">${cardBody}</a>`
+        ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="card-link" draggable="false">${cardBody}</a>`
         : `<div class="card-link">${cardBody}</div>`;
 
       const moveButtons = SECTION_KEYS
@@ -3322,12 +3334,21 @@
           </button>
         `).join('');
 
-      const dragAttrs = draggableEnabled
-        ? `draggable="true" ondragstart="handleDragStart(event)" ondragend="handleDragEnd(event)" ondragover="handleCardDragOver(event)" ondragleave="handleCardDragLeave(event)" ondrop="handleCardDrop(event)"`
-        : '';
+      const grip = draggableEnabled ? `
+        <button type="button" class="drag-grip" aria-label="Drag ${title} to move it"
+                title="Drag to move, or use the left and right arrow keys"
+                onkeydown="moveByKey(event)"
+                onclick="if (!this.didDrag) showToast('Hold Drag and move the card, or use the arrow keys.', false)">
+          <svg width="10" height="16" viewBox="0 0 10 16" fill="currentColor" aria-hidden="true">
+            <circle cx="2" cy="2" r="1.6"/><circle cx="8" cy="2" r="1.6"/>
+            <circle cx="2" cy="8" r="1.6"/><circle cx="8" cy="8" r="1.6"/>
+            <circle cx="2" cy="14" r="1.6"/><circle cx="8" cy="14" r="1.6"/>
+          </svg>Drag
+        </button>` : '';
 
       return `
-        <article class="card" data-section="${section}" data-index="${index}" ${dragAttrs}>
+        <article class="card" data-section="${section}" data-index="${index}" onpointerdown="startDrag(event)">
+          ${grip}
           ${mainWrapper}
           <div class="card-footer">
             <div class="move-group" aria-label="Move item">
@@ -4475,115 +4496,191 @@
     // =====================================================
     // DRAG AND DROP (active in manual sort when unfiltered)
     // =====================================================
-    function handleDragStart(e) {
-      if (isFilteringOrSorting()) {
-        e.preventDefault();
-        return;
+    function placeCard(card, section, slot) {
+      const from = card.dataset.section;
+      const index = Number(card.dataset.index);
+      if (from === section && index < slot) slot--;
+      if (from === section && index === slot) return;
+      pushUndo('Moved title');
+      const [item] = data[from].splice(index, 1);
+      if (section === 'watched' && from !== section) {
+        item.watchedAt = new Date().toISOString().slice(0, 10);
       }
-      draggedItem = e.target.closest('.card');
-      if (!draggedItem) return;
-      draggedSection = draggedItem.dataset.section;
-      draggedIndex = parseInt(draggedItem.dataset.index, 10);
-      setTimeout(() => {
-        if (draggedItem) draggedItem.classList.add('dragging');
-      }, 0);
-      e.dataTransfer.effectAllowed = 'move';
-    }
-
-    function handleDragEnd() {
-      if (draggedItem) draggedItem.classList.remove('dragging');
-      document.querySelectorAll('.grid').forEach((g) => g.classList.remove('drag-over'));
-      document.querySelectorAll('.card').forEach((c) => c.classList.remove('drop-before', 'drop-after'));
-      draggedItem = null;
-      draggedSection = null;
-      draggedIndex = null;
-    }
-
-    function handleDragOver(e) {
-      if (isFilteringOrSorting()) return;
-      e.preventDefault();
-      e.dataTransfer.dropEffect = 'move';
-      e.currentTarget.classList.add('drag-over');
-    }
-
-    function handleDragLeave(e) {
-      e.currentTarget.classList.remove('drag-over');
-    }
-
-    function handleCardDragOver(e) {
-      if (isFilteringOrSorting()) return;
-      e.preventDefault();
-      e.stopPropagation();
-      const card = e.currentTarget;
-      if (card === draggedItem) return;
-
-      document.querySelectorAll('.card').forEach((c) => c.classList.remove('drop-before', 'drop-after'));
-      const rect = card.getBoundingClientRect();
-      if (e.clientX < rect.left + rect.width / 2) {
-        card.classList.add('drop-before');
-      } else {
-        card.classList.add('drop-after');
-      }
-    }
-
-    function handleCardDragLeave(e) {
-      e.currentTarget.classList.remove('drop-before', 'drop-after');
-    }
-
-    function handleCardDrop(e) {
-      if (isFilteringOrSorting()) return;
-      e.preventDefault();
-      e.stopPropagation();
-      const targetCard = e.currentTarget;
-      const targetSection = targetCard.dataset.section;
-      const targetIndex = parseInt(targetCard.dataset.index, 10);
-
-      if (!draggedSection || draggedItem === targetCard) return;
-
-      const rect = targetCard.getBoundingClientRect();
-      const insertBefore = e.clientX < rect.left + rect.width / 2;
-
-      pushUndo('Reordered titles');
-      const [item] = data[draggedSection].splice(draggedIndex, 1);
-      let newIndex = targetIndex;
-      if (draggedSection === targetSection && draggedIndex < targetIndex) {
-        newIndex--;
-      }
-      if (!insertBefore) newIndex++;
-
-      data[targetSection].splice(newIndex, 0, item);
-      handleDragEnd();
+      data[section].splice(slot, 0, item);
       saveToFirebase();
       render();
+      showToast(from === section ? 'Reordered titles' : 'Moved to ' + SECTION_LABELS[section], true);
+      return document.querySelector('#' + section + '-grid .card[data-index="' + slot + '"]');
     }
 
-    function handleDrop(e) {
-      if (isFilteringOrSorting()) return;
+    function moveByKey(e) {
+      if (isFilteringOrSorting() || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
       e.preventDefault();
-      const targetSection = e.currentTarget.dataset.section;
-      e.currentTarget.classList.remove('drag-over');
+      const card = e.currentTarget.closest('.card');
+      const {section, index} = card.dataset;
+      const next = Number(index) + (e.key === 'ArrowLeft' ? -1 : 1);
+      if (next < 0 || next >= data[section].length) return;
+      placeCard(card, section, next < index ? next : next + 1);
+      document.querySelector('#' + section + '-grid .card[data-index="' + next + '"] .drag-grip').focus();
+    }
 
-      if (draggedSection && targetSection && draggedSection !== targetSection) {
-        const moved = data[draggedSection][draggedIndex];
-        pushUndo(`Moved ${moved ? moved.name : 'item'} to ${SECTION_LABELS[targetSection]}`);
-        const [item] = data[draggedSection].splice(draggedIndex, 1);
-        data[targetSection].push(item);
-        handleDragEnd();
-        saveToFirebase();
-        render();
-        showToast(`Moved "${item.name}" to ${SECTION_LABELS[targetSection]}`, true);
+    function slideFrom(card, before) {
+      if (!card || !before || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const after = card.getBoundingClientRect();
+      const dx = before.left - after.left, dy = before.top - after.top;
+      if (Math.abs(dx) + Math.abs(dy) < 1 || Math.abs(dy) > innerHeight) return;
+      card.animate([{transform: `translate(${dx}px,${dy}px)`}, {transform: 'none'}],
+        {duration: 165, easing: 'cubic-bezier(.2,.75,.3,1)'});
+    }
+
+    function cancelDrag() {
+      if (!drag) return;
+      const {card, button, marker, frame, slot, home} = drag;
+      drag = null;
+      cancelAnimationFrame(frame);
+      button.onpointermove = button.onpointerup = button.onlostpointercapture = button.onpointercancel = null;
+      document.body.classList.remove('moving');
+      card.classList.remove('dragging');
+      card.style.width = card.style.height = card.style.transform = '';
+      marker?.classList.remove('drag-over');
+      slot?.remove();
+      home?.remove();
+    }
+
+    function liftCard(card, down) {
+      card.getAnimations().forEach(a => a.cancel());
+      const rect = card.getBoundingClientRect();
+      const home = document.createElement('div');
+      home.className = 'drag-slot';
+      home.style.minHeight = rect.height + 'px';
+      home.setAttribute('aria-hidden', 'true');
+      const slot = home.cloneNode();
+      slot.style.minHeight = '';
+      Object.assign(drag, {home, slot, dx: down.clientX - rect.left, dy: down.clientY - rect.top});
+      card.before(home);
+      card.style.width = rect.width + 'px';
+      card.style.height = rect.height + 'px';
+      document.body.classList.add('moving');
+      card.classList.add('dragging');
+    }
+
+    function showSlot(grid, index) {
+      const {home, slot, card} = drag;
+      const source = card.parentElement;
+      const same = source === grid;
+      if (drag.grid === grid && drag.index === index) return;
+      // Measure only when the proposed position changes. Leave the source row
+      // in place while crossing sections so the destination doesn't jump.
+      const siblings = [...new Set([source, drag.grid, grid])].filter(Boolean)
+        .flatMap(g => [...g.querySelectorAll('.card:not(.dragging)')]);
+      const before = siblings.map(el => el.getBoundingClientRect());
+      siblings.forEach(el => el.getAnimations().forEach(a => a.cancel()));
+      slot.remove();
+      if (!same) card.before(home);
+      if (grid) {
+        const target = grid.querySelectorAll('.card')[index] || null;
+        grid.insertBefore(same ? home : slot, target);
       }
+      drag.grid = grid;
+      drag.index = index;
+      siblings.forEach((el,i) => slideFrom(el, before[i]));
     }
 
-    function setupDropZones() {
-      SECTION_KEYS.forEach((section) => {
-        const grid = document.getElementById(`${section}-grid`);
-        if (!grid) return;
-        grid.ondragover = handleDragOver;
-        grid.ondragleave = handleDragLeave;
-        grid.ondrop = handleDrop;
+    function dropTarget() {
+      const {x, y, marker, card, dx, dy} = drag;
+      card.style.transform = `translate3d(${x - dx}px,${y - dy}px,0)`;
+      marker?.classList.remove('drag-over');
+      const hit = document.elementFromPoint(x, y);
+      const nav = hit?.closest('[data-section-nav]');
+      const section = nav?.dataset.sectionNav || hit?.closest('.category')?.id;
+      if (!SECTION_KEYS.includes(section)) {
+        showSlot(null);
+        return;
+      }
+      const grid = document.getElementById(section + '-grid');
+      if (nav || !grid.querySelector('.card') || !grid.contains(hit)) {
+        showSlot(null);
+        drag.marker = nav || grid;
+        drag.marker.classList.add('drag-over');
+        return {section, slot: 0};
+      }
+      // Compare with the layout boxes, ignoring the animation in progress.
+      const items = [...grid.children].filter(el => el !== card);
+      const origin = items[0].offsetParent.getBoundingClientRect();
+      let best = Infinity, slot = 0;
+      items.forEach(el => {
+        const left = origin.left + el.offsetLeft, top = origin.top + el.offsetTop;
+        const dy = Math.max(top - y, y - top - el.offsetHeight, 0);
+        const dx = Math.max(left - x, x - left - el.offsetWidth, 0);
+        const distance = dy * (innerWidth + 1) + dx;
+        if (distance >= best) return;
+        best = distance;
+        if (el.classList.contains('drag-slot')) {
+          slot = drag.grid === grid ? drag.index : Number(card.dataset.index);
+        } else {
+          slot = Number(el.dataset.index) + Number(x >= left + el.offsetWidth / 2);
+        }
       });
+      showSlot(grid, slot);
+      return {section, slot};
     }
+
+    function scrollDrag() {
+      const {x, y} = drag;
+      const fixed = document.elementFromPoint(x, y)?.closest('.sidebar, .mobile-bar');
+      const top = document.querySelector('.mobile-bar').getBoundingClientRect().height;
+      const speed = Math.max(-19, Math.min(19, y < top + 80 ? (y - top - 80)/4 : Math.max(0, y - innerHeight + 80)/4));
+      if (!fixed && speed) {
+        window.scrollBy({top: speed, behavior: 'instant'});
+        dropTarget();
+      }
+      drag.frame = requestAnimationFrame(scrollDrag);
+    }
+
+    function startDrag(e) {
+      if (drag || !e.isPrimary || e.button !== 0 || isFilteringOrSorting()) return;
+      const card = e.currentTarget;
+      const button = e.target.closest('.drag-grip') ||
+        (e.pointerType === 'mouse' && !e.target.closest('button') && e.target.closest('.card-link'));
+      if (!button) return;
+      button.didDrag = false;
+      button.setPointerCapture(e.pointerId);
+      drag = {button, card};
+      button.onpointercancel = button.onlostpointercapture = cancelDrag;
+      button.onpointermove = event => {
+        if (event.pointerId !== e.pointerId) return;
+        drag.x = event.clientX;
+        drag.y = event.clientY;
+        if (!button.didDrag) {
+          if (Math.hypot(drag.x - e.clientX, drag.y - e.clientY) < 5) return;
+          button.didDrag = true;
+          liftCard(card, e);
+          drag.frame = requestAnimationFrame(scrollDrag);
+        }
+        dropTarget();
+      };
+      button.onpointerup = event => {
+        if (event.pointerId !== e.pointerId) return;
+        drag.x = event.clientX;
+        drag.y = event.clientY;
+        const target = button.didDrag && dropTarget();
+        const before = button.didDrag && card.getBoundingClientRect();
+        cancelDrag();
+        const placed = target && placeCard(card, target.section, target.slot);
+        slideFrom(placed || card, before);
+      };
+    }
+
+    document.addEventListener('click', e => {
+      if (e.detail && e.target.closest('.card-link, .drag-grip')?.didDrag) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }
+    }, true);
+    window.addEventListener('blur', cancelDrag);
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') cancelDrag();
+    });
 
     // =====================================================
     // NAVIGATION & EVENT WIRING
