@@ -34,3 +34,7 @@ footer{font-size:.8rem;color:var(--muted);padding-top:16px}
 .actions .play::before{content:"";border:5px solid transparent;border-left:8px solid;border-right:0}
 .actions .play:hover{background:#153792}
 @media(max-width:460px){nav{gap:14px;flex-wrap:wrap}nav a{font-size:.84rem}.actions .play{padding:10px 11px}}
+.actions .play.compact{position:relative;gap:5px;padding:0;color:var(--accent);background:transparent;text-decoration:underline}
+.actions .play.compact::before{border-width:4px 0 4px 6px}
+.actions .play.compact::after{content:"";position:absolute;inset:50% -4px auto;height:44px;transform:translateY(-50%)}
+.actions .play.compact:hover{color:var(--ink)}
