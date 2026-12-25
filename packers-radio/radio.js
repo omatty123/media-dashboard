@@ -178,3 +178,138 @@ class Radio {
     this.update(audible ? (this.delay ? 'Playing on delay' : 'LIVE') : 'Buffering…')
   }
 }
+
+// Keep the live stream in the iPhone media player. Sending an unbounded
+// AAC stream through createMediaElementSource yields silence on WebKit.
+// Seek once in the native buffer, then leave playback independent of JS.
+class PhoneRadio {
+  constructor(update) {
+    this.update = update
+    this.playing = false
+    this.volume = .55
+    this.delay = 0
+  }
+  setVolume(value) {
+    this.volume = value
+    if (this.audio) this.audio.volume = value
+  }
+  setDelay(seconds) {
+    if (this.delay === seconds) return
+    this.delay = seconds
+    if (this.playing) this.align()
+  }
+  align() {
+    const a = this.audio
+    if (!a || a.paused || this.origin == null) return
+    this.pending = true
+    if (a.seeking || !a.buffered.length) return
+    const start = a.buffered.start(0)
+    const end = a.buffered.end(a.buffered.length - 1)
+    const live = Math.min(performance.now()/1000 - this.origin, Math.max(start, end - .2))
+    const target = live - this.delay
+    if (target < start - .05) {
+      // Leave the native connection running as the requested history builds.
+      a.muted = true
+      this.update('Buffering · ' + Math.ceil(start - target) + ' s')
+      return
+    }
+    if (Math.abs(a.currentTime - target) > .1) {
+      if (!a.seekable.length || target < a.seekable.start(0) - .05) {
+        this.stop('Delay unavailable. Tap LIVE.')
+        return
+      }
+      try { a.currentTime = Math.max(start, target) }
+      catch { this.stop('Delay unavailable. Tap LIVE.'); return }
+    }
+    this.pending = false
+    if (!a.seeking) this.ready()
+  }
+  ready() {
+    if (!this.playing) return
+    if (this.pending) { this.align(); return }
+    this.audio.muted = false
+    this.update(this.delay ? 'Playing on delay' : 'LIVE')
+  }
+  mediaControls() {
+    const session = navigator.mediaSession
+    if (!session) return
+    try {
+      session.metadata = new MediaMetadata({title:'Packers Radio', artist:'WCMP · 1350 AM'})
+    } catch {}
+    for (const [action, handler] of Object.entries({
+      play: () => this.play(), pause: () => this.audio?.pause(), stop: () => this.stop()
+    })) {
+      try { session.setActionHandler(action, handler) } catch {}
+    }
+  }
+  connect() {
+    try {
+      if (navigator.audioSession) {
+        this.previousType = navigator.audioSession.type
+        navigator.audioSession.type = 'playback'
+      }
+    } catch {}
+    const a = this.audio = new Audio()
+    a.preload = 'none'
+    a.setAttribute('playsinline', '')
+    a.volume = this.volume
+    a.muted = this.delay > 0
+    document.body.append(a)
+    this.origin = null
+    this.pending = true
+    a.onplaying = () => {
+      if (this.audio !== a || a.paused) return
+      this.playing = true
+      if (this.origin == null) {
+        const end = a.buffered.length ? a.buffered.end(a.buffered.length - 1) : 0
+        this.origin = performance.now()/1000 - Math.max(a.currentTime, end - freshSeconds)
+      }
+      this.ready()
+    }
+    a.ontimeupdate = a.onprogress = () => { if (this.pending) this.align() }
+    a.onseeked = () => this.ready()
+    a.onwaiting = () => { if (this.playing && !this.pending) this.update('Buffering…') }
+    a.onpause = () => {
+      if (this.audio !== a || !a.paused) return
+      this.playing = false
+      this.pending = true
+      this.update('Paused')
+    }
+    a.onended = a.onerror = () => {
+      if (this.audio === a) this.stop('Station disconnected. Tap Play.')
+    }
+    a.src = source
+    this.mediaControls()
+  }
+  play() {
+    if (this.playing) return
+    try {
+      if (!this.audio) this.connect()
+      const a = this.audio
+      this.playing = true
+      this.update('Connecting…')
+      a.play().catch(() => {
+        if (this.audio === a && this.playing) this.stop('Couldn’t play. Tap Play to retry.')
+      })
+    } catch { this.stop('Audio unavailable in this browser') }
+  }
+  stop(message = 'Stopped') {
+    this.playing = false
+    const a = this.audio
+    if (a) {
+      this.audio = null
+      a.onpause = a.onplaying = a.ontimeupdate = a.onprogress = a.onwaiting = null
+      a.onended = a.onerror = a.onseeked = null
+      a.pause()
+      a.removeAttribute('src')
+      a.load()
+      a.remove()
+      for (const action of ['play','pause','stop']) {
+        try { navigator.mediaSession?.setActionHandler(action, null) } catch {}
+      }
+      try { if (navigator.mediaSession) navigator.mediaSession.metadata = null } catch {}
+      try { if (this.previousType) navigator.audioSession.type = this.previousType } catch {}
+    }
+    this.update(message)
+  }
+}

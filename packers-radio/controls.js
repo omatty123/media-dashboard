@@ -44,7 +44,16 @@ function save(name, value) {
 function track(input) {
   input.style.setProperty('--pos', (100 * input.valueAsNumber / Number(input.max)) + '%')
 }
-const radio = new Radio(message => {
+const appleMobile = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+const Player = appleMobile && window.Audio ? PhoneRadio : Radio
+if (Player === PhoneRadio) {
+  // Some iPhones allow only system volume changes.
+  const probe = new Audio()
+  probe.volume = .5
+  if (probe.volume !== .5) level.parentElement.textContent = 'Use the volume buttons on your device.'
+}
+const radio = new Player(message => {
   if (state.textContent !== message) state.textContent = message
   state.toggleAttribute('data-live', message === 'LIVE')
   const label = radio.playing ? 'Stop' : 'Play'
@@ -109,6 +118,6 @@ nudge(behind, -.5)
 nudge(ahead, .5)
 window.addEventListener('pagehide', () => radio.stop())
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && radio.playing && radio.ctx.state !== 'running')
-    radio.ctx.resume().catch(() => radio.stop('Tap Play to resume'))
+  if (document.hidden || !radio.playing || !radio.ctx || radio.ctx.state === 'running') return
+  radio.ctx.resume().catch(() => radio.stop('Tap Play to resume'))
 })
