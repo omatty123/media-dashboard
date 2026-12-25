@@ -31,12 +31,28 @@ if (share && location.protocol === 'https:' && location.origin === new URL(docum
   }
 }
 const stations = el('station')
-for (const [name, feed] of Object.entries(feeds))
-  stations.add(new Option(name + ' · ' + feed.dial, name))
+// Match the Mac player's sound test ratings. A failed connection overrides
+// the test until that station plays again. Only open the requested feed.
+const quality = {WCMP:'Fair', WSAU:'Poor', WFON:'Fair', WQTC:'Good', WRLS:'Fair', WIMI:'Good'}
+const marks = {Good:'🟢', Fair:'🟡', Poor:'🔴'}
+const failed = new Set()
+for (const name of Object.keys(feeds)) stations.add(new Option(name,name))
+function renderStation() {
+  for (const option of stations.options) {
+    const name=option.value, rating=failed.has(name)?'Poor':quality[name]
+    const title=name+' · '+feeds[name].dial
+    option.text=marks[rating]+' '+title+' · '+rating
+    if(name!==stations.value)continue
+    el('tuned').textContent=title
+    el('grade').textContent=rating
+    el('dot').dataset.grade=rating
+  }
+}
 try {
   const last = localStorage.getItem('packers-radio.station')
   if (Object.hasOwn(feeds, last)) stations.value = last
 } catch {}
+renderStation()
 function setting(name) {
   // Preserve the original WCMP preset and share the existing volume across stations.
   const scope = name === 'volume' ? 'wcmp' : stations.value.toLowerCase()
@@ -61,10 +77,20 @@ if (appleMobile && window.Audio) {
   // Some iPhones allow only system volume changes.
   const probe = new Audio()
   probe.volume = .5
-  if (probe.volume !== .5) level.parentElement.textContent = 'Use the volume buttons on your device.'
+  if (probe.volume !== .5) {
+    el('device').hidden=false
+    level.closest('.volume').classList.add('system')
+  }
 }
 function showPlayback(message) {
-  if (state.textContent !== message) state.textContent = message
+  if (state.textContent !== message) {
+    state.textContent = message
+    const name=stations.value
+    if (/disconnected|unavailable|couldn’t play|reconnecting/i.test(message)) {
+      failed.add(name)
+      renderStation()
+    } else if ((message==='LIVE'||message==='Playing on delay') && failed.delete(name)) renderStation()
+  }
   state.toggleAttribute('data-live', message === 'LIVE')
   const label = radio.playing ? 'Stop' : 'Play'
   if (play.lastElementChild.textContent === label) return
@@ -77,6 +103,7 @@ const native = new PhoneRadio(showPlayback)
 const decoded = new Radio(showPlayback)
 function playerFor(station) {
   const player = window.Audio && (appleMobile || station === 'WSAU') ? native : decoded
+  el('meters').hidden=player===native
   player.station = station
   return player
 }
@@ -114,6 +141,7 @@ stations.onchange = () => {
   const resume = radio.playing
   const isLive = radio.delay === 0
   radio.stop('Ready')
+  renderStation()
   radio = playerFor(stations.value)
   volume()
   try { localStorage.setItem('packers-radio.station', radio.station) } catch {}
@@ -153,3 +181,34 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden || !radio.playing || !radio.ctx || radio.ctx.state === 'running') return
   radio.ctx.resume().catch(() => radio.stop('Tap Play to resume'))
 })
+
+
+// Read only the decoded samples at the current playback position. Leave native
+// media elements alone so iPhones can keep playing in the background.
+const meters=el('meters').querySelectorAll('i')
+function showLevel(bar, amplitude) {
+  const n=Math.max(0,Math.min(17,Math.ceil(17+20*Math.log10(amplitude)/3)))
+  const value=(100*n/17)+'%'
+  if(bar.style.getPropertyValue('--lit')!==value)bar.style.setProperty('--lit',value)
+}
+function levels(){
+  if(document.hidden || el('meters').hidden)return
+  let avg=0, peak=0
+  if (radio.playing && radio.origin!==null && radio.ctx?.state==='running') {
+    const position=radio.ctx.currentTime-radio.origin-radio.delay
+    const block=radio.blocks.find(x=>x.at<=position && position<x.at+x.buffer.duration)
+    if(block){
+      const samples=block.buffer.getChannelData(0)
+      const start=Math.max(0,Math.floor((position-block.at)*block.buffer.sampleRate))
+      const end=Math.min(samples.length,start+3500)
+      for(let i=start;i<end;i++){
+        avg+=samples[i]*samples[i]
+        peak=Math.max(peak,Math.abs(samples[i]))
+      }
+      avg=Math.sqrt(avg/Math.max(1,end-start))
+    }
+  }
+  showLevel(meters[0],avg*radio.volume)
+  showLevel(meters[1],peak*radio.volume)
+}
+setInterval(levels,90)
