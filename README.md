@@ -2,6 +2,8 @@
 
 A personal dashboard for tracking shows and movies you're watching.
 
+[Packers Radio 1.0](https://omatty123.github.io/media-dashboard/packers-radio/) plays WCMP with a manual delay to match the game on TV.
+
 ## Firebase Setup (One-time, ~2 minutes)
 
 ### 1. Create Firebase Project

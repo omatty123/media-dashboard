@@ -1,0 +1,180 @@
+// Decode the WCMP AAC feed locally. Keep at most two minutes of radio in memory.
+const source = 'https://ice26.securenetsystems.net/WCMPAM'
+const rate = 44100
+const batch = 16, before = 6, after = 4
+const freshSeconds = 2.25
+
+// A decoder needs preceding AAC frames to settle. WebKit also trims frames
+// from its output. Decode overlapping groups, then keep exactly one batch.
+async function decodeGroup(decoder, frames) {
+  const size = frames.reduce((n, f) => n + f.length, 0)
+  const bytes = new Uint8Array(size)
+  let offset = 0
+  for (const frame of frames) { bytes.set(frame, offset); offset += frame.length }
+  // Read ADTS before decodeAudioData transfers ownership of the input buffer.
+  const frameRate = [96000,88200,64000,48000,44100,32000,24000,22050,16000,12000,11025,8000,7350][(bytes[2] >> 2) & 15]
+  if (!frameRate) throw Error('Unknown station format')
+  const audio = await decoder.decodeAudioData(bytes.buffer)
+  const length = Math.round(batch * 1024 * audio.sampleRate / frameRate)
+  const start = Math.round(before * 1024 * audio.sampleRate / frameRate)
+  if (audio.length < start + length) throw Error('Short audio block')
+  const buffer = decoder.createBuffer(1, length, audio.sampleRate)
+  const out = buffer.getChannelData(0)
+  for (let i = 0; i < audio.numberOfChannels; ++i) {
+    const data = audio.getChannelData(i)
+    for (let j = 0; j < length; ++j) out[j] += data[start + j] / audio.numberOfChannels
+  }
+  return buffer
+}
+
+async function receive(signal, deliver) {
+  const decoder = new OfflineAudioContext(2, rate, rate)
+  const response = await fetch(source, {signal, cache:'no-store', credentials:'omit', referrerPolicy:'no-referrer'})
+  if (!response.ok || !response.body) throw Error('Station unavailable')
+  const stream = response.body.getReader()
+  let tail = new Uint8Array(0)
+  const frames = []
+  while (!signal.aborted) {
+    const {done, value} = await stream.read()
+    if (done) throw Error('Station disconnected')
+    const bytes = new Uint8Array(tail.length + value.length)
+    bytes.set(tail); bytes.set(value, tail.length)
+    let i = 0
+    while (i + 7 <= bytes.length) {
+      if (bytes[i] !== 255 || (bytes[i+1] & 246) !== 240) { i++; continue }
+      const size = ((bytes[i+3] & 3) << 11) | (bytes[i+4] << 3) | (bytes[i+5] >> 5)
+      if (size < 7) { i++; continue }
+      if (i + size > bytes.length) break
+      frames.push(bytes.slice(i, i + size)); i += size
+      if (frames.length === before + batch + after) {
+        const audio = await decodeGroup(decoder, frames)
+        if (signal.aborted) return
+        deliver(audio)
+        frames.splice(0, batch)
+      }
+    }
+    tail = bytes.slice(i)
+  }
+}
+
+class Radio {
+  constructor(update) {
+    this.update = update
+    this.playing = false
+    this.delay = 0
+    this.nodes = new Set()
+    this.blocks = []
+    this.origin = null
+    this.volume = 0.55
+  }
+  setVolume(value) {
+    this.volume = value
+    if (this.gain) this.gain.gain.setTargetAtTime(value, this.ctx.currentTime, .015)
+  }
+  setDelay(seconds) {
+    if (seconds === this.delay) return
+    this.delay = seconds
+    this.unschedule()
+    if (this.playing) this.tick()
+  }
+  unschedule() {
+    for (const node of this.nodes) { node.stop(); node.disconnect() }
+    this.nodes.clear()
+    this.scheduledTo = -1
+    this.startsAt = Infinity
+  }
+  play() {
+    if (this.playing) return
+    try {
+      if (!this.ctx) {
+        const ctx = this.ctx = new AudioContext()
+        this.gain = ctx.createGain()
+        this.gain.gain.value = this.volume
+        this.gain.connect(ctx.destination)
+      }
+      this.playing = true
+      this.ctx.resume().catch(() => this.stop('Tap Play to resume'))
+      this.retries = 0
+      this.connect()
+      this.timer = setInterval(() => this.tick(), 100)
+    } catch { this.stop('Audio unavailable in this browser') }
+  }
+  connect() {
+    this.reset()
+    this.update('Connecting…')
+    const controller = this.controller = new AbortController()
+    this.lastPacket = performance.now()
+    receive(controller.signal, buffer => {
+      this.lastPacket = performance.now()
+      this.retries = 0
+      this.blocks.push({buffer, at:this.end})
+      this.end += buffer.duration
+      while (this.blocks[0].at < this.end - 130) this.blocks.shift()
+      // Let the station finish its initial burst before fixing the live position.
+      if (this.origin === null && this.end >= freshSeconds && !this.prime) {
+        this.prime = setTimeout(() => {
+          this.origin = this.ctx.currentTime + .08 - (this.end - freshSeconds)
+          this.prime = null
+          this.tick()
+        }, 300)
+      }
+      this.tick()
+    }).catch(() => { if (!controller.signal.aborted) this.retry() })
+  }
+  reset() {
+    this.controller?.abort()
+    this.controller = null
+    clearTimeout(this.prime); this.prime = null
+    this.unschedule()
+    this.blocks = []
+    this.origin = null
+    this.end = 0
+  }
+  retry() {
+    if (!this.playing || !this.controller) return
+    this.reset()
+    if (++this.retries > 3) { this.stop('Station unavailable. Try Play again.'); return }
+    this.update('Reconnecting…')
+    this.retryTimer = setTimeout(() => this.connect(), this.retries * 1500)
+  }
+  stop(message = 'Stopped') {
+    this.playing = false
+    clearInterval(this.timer)
+    clearTimeout(this.retryTimer)
+    this.reset()
+    this.ctx?.suspend().catch(() => {})
+    this.update(message)
+  }
+  tick() {
+    if (!this.controller) return
+    if (performance.now() - this.lastPacket > 14000) { this.retry(); return }
+    if (this.ctx.state !== 'running') {
+      if (this.ctx.state === 'interrupted' || this.ctx.state === 'suspended') this.update('Audio paused')
+      return
+    }
+    if (this.origin === null) return
+    const now = this.ctx.currentTime
+    const clock = this.origin + this.delay
+    const position = now - clock
+    const left = this.blocks[0].at - position
+    if (left > .1) { this.update('Buffering · ' + Math.ceil(left) + ' s'); return }
+    if (this.end < position) { this.update('Buffering…'); return }
+    for (const {buffer,at} of this.blocks) {
+      if (at > position + 2.5) break
+      if (at + buffer.duration <= position || at < this.scheduledTo - .00001) continue
+      const start = Math.max(now + .012, clock + at)
+      const offset = Math.max(0, start - clock - at)
+      if (offset >= buffer.duration) continue
+      const node = this.ctx.createBufferSource()
+      node.buffer = buffer
+      node.connect(this.gain)
+      node.onended = () => { this.nodes.delete(node); node.disconnect() }
+      node.start(start, offset)
+      this.nodes.add(node)
+      this.startsAt = Math.min(this.startsAt, start)
+      this.scheduledTo = at + buffer.duration
+    }
+    const audible = this.nodes.size && now >= this.startsAt && position < this.scheduledTo
+    this.update(audible ? (this.delay ? 'Playing on delay' : 'LIVE') : 'Buffering…')
+  }
+}

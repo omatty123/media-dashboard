@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>Packers Radio</title>
+  <meta name="description" content="Play WCMP and adjust the radio delay to match the Packers game on your TV.">
+  <meta property="og:title" content="Packers Radio">
+  <meta property="og:description" content="Play WCMP and adjust the radio delay to match the Packers game on your TV.">
+  <meta property="og:image" content="https://omatty123.github.io/media-dashboard/packers-radio/preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Packers Radio">
+  <meta name="twitter:description" content="Play WCMP and adjust the radio delay to match the Packers game on your TV.">
+  <meta name="twitter:image" content="https://omatty123.github.io/media-dashboard/packers-radio/preview.png">
+  <link rel="icon" type="image/svg+xml" href="radio.svg">
+  <link rel="apple-touch-icon" href="touch.png">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="radio.js"></script>
+  <script defer src="controls.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <img src="radio.svg" width="46" height="46" alt="">
+    <h1>Packers Radio</h1>
+    <span class="version">1.0</span>
+    <button id="share" hidden>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V2m-5 5 5-5 5 5M6 10H3v11h18V10h-3"/></svg>
+      <span>Share</span>
+    </button>
+  </header>
+  <div class="station"><span>WCMP · 1350 AM</span><span role="status" id="state">Ready</span></div>
+  <div class="transport">
+    <button id="play"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path id="shape" d="M4 2 18 10 4 18Z"/></svg><span>Play</span></button>
+    <div class="modes" role="group" aria-label="Playback timing">
+      <button id="live" aria-pressed="true">LIVE</button>
+      <button id="synch" aria-pressed="false">SYNCH</button>
+    </div>
+  </div>
+  <section aria-label="TV timing">
+    <div class="readout"><label for="delay">Radio delay</label><output id="seconds" for="delay" aria-live="off">0.0 s</output></div>
+    <input id="delay" type="range" min="0" max="120" step="0.5" value="0">
+    <div class="adjust">
+      <button id="behind" disabled>Radio’s Behind</button>
+      <button id="ahead">Radio’s Ahead</button>
+    </div>
+    <p id="hint">Tap to adjust by 0.5 seconds. Hold to keep adjusting.</p>
+  </section>
+  <div class="volume"><label for="level">Volume</label><input id="level" type="range" min="0" max="100" step="1" value="55"></div>
+  <details>
+    <summary>Match the radio to your TV</summary>
+    <p>Mute your TV and tap <strong>LIVE</strong>. Listen for the snap and watch the ball.</p>
+    <p>If you hear the play first, tap <strong>Radio’s Ahead</strong>. If you see it first, tap <strong>Radio’s Behind</strong>. Use the slider for bigger changes.</p>
+    <p><strong>SYNCH</strong> returns to your last delay on this device. The first time, it starts at 20 seconds. The player needs a few seconds to fill the buffer when you add delay.</p>
+    <p>If the radio is still behind at zero, pause the TV briefly if you can. Keep this page open while listening.</p>
+  </details>
+  <noscript>Turn on JavaScript to play the radio.</noscript>
+</main>
+</body>
+</html>
