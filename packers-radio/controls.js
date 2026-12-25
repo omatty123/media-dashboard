@@ -30,37 +30,57 @@ if (share && location.protocol === 'https:' && location.origin === new URL(docum
     }
   }
 }
-const key = 'packers-radio.wcmp.'
+const stations = el('station')
+for (const [name, feed] of Object.entries(feeds))
+  stations.add(new Option(name + ' · ' + feed.dial, name))
+try {
+  const last = localStorage.getItem('packers-radio.station')
+  if (Object.hasOwn(feeds, last)) stations.value = last
+} catch {}
+function setting(name) {
+  // Preserve the original WCMP preset and share the existing volume across stations.
+  const scope = name === 'volume' ? 'wcmp' : stations.value.toLowerCase()
+  return 'packers-radio.' + scope + '.' + name
+}
 function load(name, fallback, min, max) {
   try {
-    const text = localStorage.getItem(key + name), n = Number(text)
+    const text = localStorage.getItem(setting(name)), n = Number(text)
     if (text !== null && Number.isFinite(n) && n >= min && n <= max) return n
   } catch {}
   return fallback
 }
 function save(name, value) {
-  try { localStorage.setItem(key + name, String(value)) } catch {}
+  try { localStorage.setItem(setting(name), String(value)) } catch {}
 }
 function track(input) {
   input.style.setProperty('--pos', (100 * input.valueAsNumber / Number(input.max)) + '%')
 }
 const appleMobile = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
-const Player = appleMobile && window.Audio ? PhoneRadio : Radio
-if (Player === PhoneRadio) {
+if (appleMobile && window.Audio) {
   // Some iPhones allow only system volume changes.
   const probe = new Audio()
   probe.volume = .5
   if (probe.volume !== .5) level.parentElement.textContent = 'Use the volume buttons on your device.'
 }
-const radio = new Player(message => {
+function showPlayback(message) {
   if (state.textContent !== message) state.textContent = message
   state.toggleAttribute('data-live', message === 'LIVE')
   const label = radio.playing ? 'Stop' : 'Play'
   if (play.lastElementChild.textContent === label) return
   play.lastElementChild.textContent = label
   el('shape').setAttribute('d', radio.playing ? 'M3 3H17V17H3Z' : 'M4 2 18 10 4 18Z')
-})
+}
+// WSAU closes a fetch connection after the initial data. The native
+// media player keeps the same stream running and can seek within it.
+const native = new PhoneRadio(showPlayback)
+const decoded = new Radio(showPlayback)
+function playerFor(station) {
+  const player = window.Audio && (appleMobile || station === 'WSAU') ? native : decoded
+  player.station = station
+  return player
+}
+let radio = playerFor(stations.value)
 let saved = load('synch', 20, .5, 120)
 function select(seconds) {
   delay.value = seconds
@@ -89,6 +109,18 @@ play.onclick = () => radio.playing ? radio.stop() : radio.play()
 live.onclick = () => { select(0); radio.play() }
 synch.onclick = () => { select(saved); radio.play() }
 select(load('synch', 0, 0, 120))
+stations.onchange = () => {
+  if (radio.station === stations.value) return
+  const resume = radio.playing
+  const isLive = radio.delay === 0
+  radio.stop('Ready')
+  radio = playerFor(stations.value)
+  volume()
+  try { localStorage.setItem('packers-radio.station', radio.station) } catch {}
+  saved = load('synch', 20, .5, 120)
+  select(isLive ? 0 : saved)
+  if (resume) radio.play()
+}
 
 function nudge(button, step) {
   const advance = () => { if (!button.disabled) select(radio.delay + step) }

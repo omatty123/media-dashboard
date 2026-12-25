@@ -11,6 +11,7 @@ header{gap:13px;margin:13px 0 22px}
 h1{margin:0;font-size:clamp(26px,6.5vw,33px);letter-spacing:-.034em;line-height:1.12;color:var(--green);font-weight:730}
 .station,.readout{justify-content:space-between;gap:8px;flex-wrap:wrap}
 .station{font-size:15px;font-weight:600;min-height:24px;line-height:1.3;margin-bottom:14px}
+#station{appearance:none;-webkit-appearance:none;height:44px;max-width:100%;padding:0 33px 0 11px;border:1px solid #92ad9f;border-radius:10px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 6 5 5 5-5' fill='none' stroke='%23113d30' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 10px center/16px;color:var(--green);font:inherit;font-size:16px;cursor:pointer}
 #state{font-weight:500;color:var(--soft);font-variant-numeric:tabular-nums}
 #state[data-live]{font-weight:750;color:#ac2025}
 #state[data-live]::before{display:inline-block;content:"";width:9px;height:9px;margin-right:6px;background:currentColor;border-radius:50%;vertical-align:2px}

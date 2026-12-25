@@ -1,22 +1,33 @@
-// Decode the WCMP AAC feed locally. Keep at most two minutes of radio in memory.
-const source = 'https://ice26.securenetsystems.net/WCMPAM'
+// Only contact the station chosen by the listener.
+const feeds = {
+  WCMP: {dial:'1350 AM', url:'https://ice26.securenetsystems.net/WCMPAM'},
+  WSAU: {dial:'550 AM', url:'https://playerservices.streamtheworld.com/api/livestream-redirect/WSAUAMFM.mp3'},
+  WFON: {dial:'107.1 FM', url:'https://ice23.securenetsystems.net/WFON'},
+  WQTC: {dial:'102.3 FM', url:'https://us2.maindigitalstream.com/ssl/WQTC'},
+  WRLS: {dial:'92.3 FM', url:'https://ice26.securenetsystems.net/WRLS'},
+  WIMI: {dial:'99.7 FM', url:'https://stream.civicmedia.us/WIMI'}
+}
 const rate = 44100
 const batch = 16, before = 6, after = 4
 const freshSeconds = 2.25
 
-// A decoder needs preceding AAC frames to settle. WebKit also trims frames
+// A decoder needs preceding frames to settle. WebKit also trims frames
 // from its output. Decode overlapping groups, then keep exactly one batch.
-async function decodeGroup(decoder, frames) {
+async function decodeGroup(decoder, frames, mp3 = false) {
   const size = frames.reduce((n, f) => n + f.length, 0)
   const bytes = new Uint8Array(size)
   let offset = 0
   for (const frame of frames) { bytes.set(frame, offset); offset += frame.length }
-  // Read ADTS before decodeAudioData transfers ownership of the input buffer.
-  const frameRate = [96000,88200,64000,48000,44100,32000,24000,22050,16000,12000,11025,8000,7350][(bytes[2] >> 2) & 15]
-  if (!frameRate) throw Error('Unknown station format')
+  // Read frame timing before decodeAudioData takes ownership of the buffer.
+  const timing = mp3 ? mp3Frame(bytes, 0) : {
+    rate: [96000,88200,64000,48000,44100,32000,24000,22050,16000,12000,11025,8000,7350][(bytes[2] >> 2) & 15],
+    samples: 1024
+  }
+  if (!timing?.rate) throw Error('Unknown station format')
   const audio = await decoder.decodeAudioData(bytes.buffer)
-  const length = Math.round(batch * 1024 * audio.sampleRate / frameRate)
-  const start = Math.round(before * 1024 * audio.sampleRate / frameRate)
+  const frameLength = timing.samples * audio.sampleRate / timing.rate
+  const length = Math.round(batch * frameLength)
+  const start = Math.round(before * frameLength)
   if (audio.length < start + length) throw Error('Short audio block')
   const buffer = decoder.createBuffer(1, length, audio.sampleRate)
   const out = buffer.getChannelData(0)
@@ -27,10 +38,26 @@ async function decodeGroup(decoder, frames) {
   return buffer
 }
 
-async function receive(signal, deliver) {
+// MPEG Layer III. WSAU uses MPEG 2.5 at 11025 Hz, with 576 samples per frame.
+function mp3Frame(data, i) {
+  const head = data[i+1], bits = data[i+2]
+  const version = (head >> 3) & 3
+  if (data[i] !== 255 || (head & 230) !== 226 || version === 1) return null
+  const kbps = (version === 3
+    ? [0,32,40,48,56,64,80,96,112,128,160,192,224,256,320]
+    : [0,8,16,24,32,40,48,56,64,80,96,112,128,144,160])[bits >> 4]
+  const rate = [44100,48000,32000][(bits >> 2) & 3] / (version === 3 ? 1 : version === 2 ? 2 : 4)
+  if (!kbps || !rate) return null
+  const samples = version === 3 ? 1152 : 576
+  const size = Math.floor(samples * kbps * 125 / rate) + ((bits >> 1) & 1)
+  return {size, rate, samples}
+}
+
+async function receive(station, signal, deliver) {
   const decoder = new OfflineAudioContext(2, rate, rate)
-  const response = await fetch(source, {signal, cache:'no-store', credentials:'omit', referrerPolicy:'no-referrer'})
+  const response = await fetch(feeds[station].url, {signal, cache:'no-store', credentials:'omit', referrerPolicy:'no-referrer'})
   if (!response.ok || !response.body) throw Error('Station unavailable')
+  const mp3 = /audio\/(mpeg|mp3)/i.test(response.headers.get('content-type') || '')
   const stream = response.body.getReader()
   let tail = new Uint8Array(0)
   const frames = []
@@ -41,13 +68,22 @@ async function receive(signal, deliver) {
     bytes.set(tail); bytes.set(value, tail.length)
     let i = 0
     while (i + 7 <= bytes.length) {
-      if (bytes[i] !== 255 || (bytes[i+1] & 246) !== 240) { i++; continue }
-      const size = ((bytes[i+3] & 3) << 11) | (bytes[i+4] << 3) | (bytes[i+5] >> 5)
-      if (size < 7) { i++; continue }
-      if (i + size > bytes.length) break
+      if (bytes[i] !== 255) { i++; continue }
+      let size
+      if (mp3) {
+        size = mp3Frame(bytes, i)?.size
+        if (!size) { i++; continue }
+        if (i + size + 3 > bytes.length) break
+        if (!mp3Frame(bytes, i + size)) { i++; continue }
+      } else {
+        if ((bytes[i+1] & 246) !== 240) { i++; continue }
+        size = ((bytes[i+3] & 3) << 11) | (bytes[i+4] << 3) | (bytes[i+5] >> 5)
+        if (size < 7) { i++; continue }
+        if (i + size > bytes.length) break
+      }
       frames.push(bytes.slice(i, i + size)); i += size
       if (frames.length === before + batch + after) {
-        const audio = await decodeGroup(decoder, frames)
+        const audio = await decodeGroup(decoder, frames, mp3)
         if (signal.aborted) return
         deliver(audio)
         frames.splice(0, batch)
@@ -59,6 +95,7 @@ async function receive(signal, deliver) {
 
 class Radio {
   constructor(update) {
+    this.station = 'WCMP'
     this.update = update
     this.playing = false
     this.delay = 0
@@ -93,7 +130,7 @@ class Radio {
         this.gain.connect(ctx.destination)
       }
       this.playing = true
-      this.ctx.resume().catch(() => this.stop('Tap Play to resume'))
+      this.ctx.resume().catch(() => { if (this.playing) this.stop('Tap Play to resume') })
       this.retries = 0
       this.connect()
       this.timer = setInterval(() => this.tick(), 100)
@@ -104,7 +141,7 @@ class Radio {
     this.update('Connecting…')
     const controller = this.controller = new AbortController()
     this.lastPacket = performance.now()
-    receive(controller.signal, buffer => {
+    receive(this.station, controller.signal, buffer => {
       this.lastPacket = performance.now()
       this.retries = 0
       this.blocks.push({buffer, at:this.end})
@@ -147,7 +184,8 @@ class Radio {
   }
   tick() {
     if (!this.controller) return
-    if (performance.now() - this.lastPacket > 14000) { this.retry(); return }
+    // Some affiliate redirects take longer than an established stream.
+    if (performance.now() - this.lastPacket > (this.blocks.length ? 14000 : 22000)) { this.retry(); return }
     if (this.ctx.state !== 'running') {
       if (this.ctx.state === 'interrupted' || this.ctx.state === 'suspended') this.update('Audio paused')
       return
@@ -184,6 +222,7 @@ class Radio {
 // Seek once in the native buffer, then leave playback independent of JS.
 class PhoneRadio {
   constructor(update) {
+    this.station = 'WCMP'
     this.update = update
     this.playing = false
     this.volume = .55
@@ -234,7 +273,7 @@ class PhoneRadio {
     const session = navigator.mediaSession
     if (!session) return
     try {
-      session.metadata = new MediaMetadata({title:'Packers Radio', artist:'WCMP · 1350 AM'})
+      session.metadata = new MediaMetadata({title:'Packers Radio', artist:this.station + ' · ' + feeds[this.station].dial})
     } catch {}
     for (const [action, handler] of Object.entries({
       play: () => this.play(), pause: () => this.audio?.pause(), stop: () => this.stop()
@@ -278,7 +317,7 @@ class PhoneRadio {
     a.onended = a.onerror = () => {
       if (this.audio === a) this.stop('Station disconnected. Tap Play.')
     }
-    a.src = source
+    a.src = feeds[this.station].url
     this.mediaControls()
   }
   play() {
